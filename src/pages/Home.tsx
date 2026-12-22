@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react"
 import { ITEMS } from "../catalog"
+import { HappyHorseArt, HorseshoeFindArt, RenterArt, WarehouseArt } from "../drawings"
 import { CategoryMark } from "../icons"
 import { useStore } from "../store"
 import { CATEGORIES, COMMISSION, SHELF_FEE, ft, type Category, type Condition, type View } from "../types"
@@ -126,19 +127,19 @@ export function HomePage({
           <div className="story-steps">
             <article>
               <span className="num coral">1</span>
-              <div className="story-art">⌁</div>
+              <HorseshoeFindArt />
               <strong>Kiturkálod a kincset</strong>
               <small>„Nézd, egy eredeti kovácsolt lópatkó!”</small>
             </article>
             <article>
               <span className="num green">2</span>
-              <div className="story-art face">☺</div>
+              <RenterArt />
               <strong>Kibérled pár napra</strong>
               <small>Kikölcsönözve. Nem kell saját kovács!</small>
             </article>
             <article className="story-win">
               <span className="num yellow">3</span>
-              <div className="story-art">♞</div>
+              <HappyHorseArt />
               <strong>Boldog ló, boldog gazdi!</strong>
               <small>Aztán ha nem kell, visszahozod.</small>
             </article>
@@ -375,13 +376,8 @@ export function HomePage({
       </section>
 
       <section className="about wrap" id="rolunk">
-        <div className="about-art" aria-hidden="true">
-          <div className="shelf-line" />
-          <div className="shelf-line" />
-          <div className="about-people">
-            <span>☺</span>
-            <span>☺</span>
-          </div>
+        <div className="about-art">
+          <WarehouseArt />
           <p>„Minden csavarhúzónak és díszkőgombnak jár egy második esély!”</p>
         </div>
         <div>

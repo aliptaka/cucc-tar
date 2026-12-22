@@ -152,7 +152,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus
 .story-steps { display: grid; gap: 0.6rem; margin-top: 0.8rem; }
 .story-steps article { border: 1.5px dashed #cbbfa8; border-radius: 0.8rem; padding: 0.7rem; position: relative; background: #fff; }
 .story-win { background: #f8e7b0 !important; }
-.story-art { font-size: 2rem; margin: 0.3rem 0; }
+.story-svg { width: 100%; height: 118px; display: block; margin: 0.15rem 0 0.35rem; }
+.horse-svg { height: 132px; }
+.about-svg { width: 100%; height: auto; display: block; }
 .story-steps small { display: block; color: var(--ink-soft); margin-top: 0.2rem; }
 .story-badge {
   position: absolute; top: -0.9rem; right: 0.8rem; background: var(--yellow);
@@ -230,9 +232,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus
 .price-card ul { margin: 0; padding-left: 1.1rem; color: var(--ink-soft); }
 
 .about { display: grid; gap: 1.2rem; text-align: left; align-items: center; }
-.about-art { padding: 1rem; min-height: 280px; display: grid; align-content: space-between; background: #f3ead7; }
-.shelf-line { height: 10px; background: #8a5a32; border-radius: 99px; margin: 1.2rem 0; }
-.about-people { display: flex; gap: 1rem; justify-content: center; font-size: 3rem; }
+.about-art { padding: 1rem; min-height: 280px; display: grid; align-content: space-between; background: #f3ead7; gap: 0.6rem; }
 .stats p { background: var(--paper); border: 2px solid var(--line); border-radius: 0.9rem; padding: 0.7rem; box-shadow: var(--shadow); display: grid; }
 .stats strong { font-family: var(--serif); font-size: 1.6rem; color: var(--coral); }
 
