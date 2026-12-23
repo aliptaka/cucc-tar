@@ -89,7 +89,7 @@ img, svg { max-width: 100%; }
   background: var(--coral); color: white; border: 2px solid var(--line);
 }
 .brand.light, .brand.light small { color: #f6f1e6; }
-.top-nav { display: flex; flex-wrap: wrap; gap: 0.15rem 0.7rem; justify-content: center; flex: 1; }
+.top-nav { display: flex; flex-wrap: wrap; gap: 0.225rem 1.05rem; justify-content: center; flex: 1; }
 .nav-link, .footer-link {
   border: 0; background: transparent; padding: 0.2rem 0; font-weight: 600;
 }
@@ -204,6 +204,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus
 .rule-pair article, .estimator { background: var(--paper); color: var(--ink); border: 2px solid var(--line); border-radius: 1rem; padding: 0.9rem; margin-top: 0.8rem; }
 .rule-pair .sand { background: #f8e7b0; }
 .estimator { background: #2a6248; color: #f6f1e6; border-color: #f6f1e6; }
+.estimator p { color: #f6f1e6; }
 .estimator label { display: grid; gap: 0.3rem; margin-top: 0.6rem; }
 .estimate strong { color: var(--yellow); font-size: 1.4rem; }
 .drop-form { color: var(--ink); padding: 1rem; display: grid; gap: 0.65rem; }
