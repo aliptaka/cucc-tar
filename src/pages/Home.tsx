@@ -14,7 +14,7 @@ const STEPS = [
   {
     n: "2",
     title: "Lefoglalod & átveszed",
-    text: "Kiválasztod, hány napra kell, és beugrasz érte a raktárba. Futár nincs a próbában.",
+    text: "A naptárban kijelölöd az időszakot. Hétköznap fix díj, hétvégén licit. Utána beugrasz a raktárba.",
   },
   {
     n: "3",
@@ -349,7 +349,7 @@ export function HomePage({
             <ul>
               <li>Hétvégi csomag a tárgy oldalán</li>
               <li>1 hét: a napi díj hatszorosa</li>
-              <li>Fix díj vagy saját licit</li>
+              <li>A naptár dönt: hétköznap fix, hétvégén licit</li>
             </ul>
             <button className="btn coral wide" onClick={() => document.getElementById("katalogus")?.scrollIntoView({ behavior: "smooth" })}>
               Irány a hétvégi kincsekhez

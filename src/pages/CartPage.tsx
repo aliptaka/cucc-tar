@@ -2,7 +2,7 @@ import { useState } from "react"
 import { findItem } from "../catalog"
 import { useStore } from "../store"
 import { Field } from "../shell"
-import { durationLabel, ft, type Reservation, type View } from "../types"
+import { ft, periodLabel, type Reservation, type View } from "../types"
 
 export function CartPage({ go }: { go: (view: View) => void }) {
   const store = useStore()
@@ -59,7 +59,7 @@ export function CartPage({ go }: { go: (view: View) => void }) {
         <h1>Kosár</h1>
         {lines.length === 0 ? (
           <div className="empty">
-            <p>A kosár üres. A polcon fix díj és licit is vár.</p>
+            <p>A kosár üres. A tárgy oldalán a naptár dönti el, hogy fix díj vagy licit.</p>
             <button className="btn solid" onClick={() => go({ name: "home" })}>
               Polc
             </button>
@@ -71,7 +71,7 @@ export function CartPage({ go }: { go: (view: View) => void }) {
                 <div>
                   <h2>{item.name}</h2>
                   <p>
-                    {durationLabel(line.duration)} · {line.mode === "bid" ? "Licit" : "Fix díj"} ·{" "}
+                    {periodLabel(line.start, line.end)} · {line.mode === "bid" ? "Licit" : "Fix díj"} ·{" "}
                     {ft(line.amount)}
                   </p>
                   <p className="fine">Kaució {ft(item.deposit)}, most nem zároljuk.</p>

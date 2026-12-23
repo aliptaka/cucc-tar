@@ -17,8 +17,6 @@ export const CATEGORIES: Category[] = [
 
 export type Condition = "Kiváló" | "Jó" | "Használt, de bírja"
 
-export type DurationId = "1nap" | "3nap" | "hetvege" | "1het"
-
 export type Item = {
   id: string
   name: string
@@ -42,7 +40,8 @@ export type Mode = "fix" | "bid"
 export type CartLine = {
   itemId: string
   mode: Mode
-  duration: DurationId
+  start: string
+  end: string
   amount: number
 }
 
@@ -87,25 +86,54 @@ export type View =
   | { name: "account" }
   | { name: "login" }
 
-export const DURATIONS: { id: DurationId; label: string }[] = [
-  { id: "1nap", label: "1 nap" },
-  { id: "3nap", label: "3 nap" },
-  { id: "hetvege", label: "Hétvége" },
-  { id: "1het", label: "1 hét" },
-]
-
 export const SHELF_FEE = 1990
 export const COMMISSION = 0.18
+export const MAX_RENT_DAYS = 90
 
-export function durationLabel(id: DurationId) {
-  return DURATIONS.find((d) => d.id === id)?.label ?? id
+export function isoDate(date: Date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
 }
 
-export function fixedPrice(item: Item, duration: DurationId) {
-  if (duration === "hetvege") return item.weekendPrice
-  if (duration === "1het") return item.dailyPrice * 6
-  if (duration === "3nap") return item.dailyPrice * 3
-  return item.dailyPrice
+export function parseIso(iso: string) {
+  const [year, month, day] = iso.split("-").map(Number)
+  return new Date(year, month - 1, day)
+}
+
+export function todayIso() {
+  return isoDate(new Date())
+}
+
+export function isBidDay(iso: string) {
+  const day = parseIso(iso).getDay()
+  return day === 0 || day === 6
+}
+
+export function daysInRange(start: string, end: string) {
+  const days: string[] = []
+  const cursor = parseIso(start)
+  const last = parseIso(end)
+  while (cursor <= last) {
+    days.push(isoDate(cursor))
+    cursor.setDate(cursor.getDate() + 1)
+  }
+  return days
+}
+
+export function periodMode(start: string, end: string): Mode {
+  return daysInRange(start, end).some(isBidDay) ? "bid" : "fix"
+}
+
+export function periodLabel(start: string, end: string) {
+  const format = (iso: string) =>
+    parseIso(iso).toLocaleDateString("hu-HU", { month: "short", day: "numeric" })
+  return start === end ? format(start) : `${format(start)} – ${format(end)}`
+}
+
+export function fixedPrice(item: Item, start: string, end: string) {
+  return item.dailyPrice * daysInRange(start, end).length
 }
 
 export function ft(value: number) {

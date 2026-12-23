@@ -45,17 +45,6 @@ img, svg { max-width: 100%; }
 .wrap { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
 .site { min-height: 100%; }
 
-.announce {
-  background: var(--green);
-  color: #f6f1e6;
-  display: flex;
-  gap: 0.8rem;
-  align-items: center;
-  justify-content: center;
-  padding: 0.55rem 1rem;
-  font-size: 0.92rem;
-  text-align: center;
-}
 .pill {
   display: inline-flex;
   align-items: center;
@@ -283,6 +272,22 @@ main > .detail, main > .cart-layout, main > .stack, main > .paper-card, main > .
 .segments { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .seg { border: 1.5px solid var(--line); background: white; border-radius: 999px; min-height: 2.4rem; padding: 0.3rem 0.7rem; }
 .seg.on { background: var(--green); color: white; }
+.rental-cal { --cal-row: 2.3rem; --cal-gap: 0.25rem; border: 2px solid var(--line); border-radius: 1rem; background: var(--paper); padding: 0.75rem; display: grid; gap: 0.55rem; box-shadow: var(--shadow); }
+.cal-week, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--cal-gap); }
+.cal-week span { text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--ink-soft); }
+.cal-scroll { height: calc(6 * var(--cal-row) + 5 * var(--cal-gap)); overflow-y: auto; display: grid; gap: var(--cal-gap); align-content: start; }
+.cal-month-block { display: grid; gap: var(--cal-gap); }
+.cal-month, .cal-year { margin: 0; min-height: var(--cal-row); display: grid; place-items: center; text-align: center; }
+.cal-month { text-transform: capitalize; font-weight: 700; }
+.cal-year { font-family: var(--serif); font-size: 1.7rem; font-weight: 700; letter-spacing: -0.03em; }
+.cal-day { min-height: var(--cal-row); border: 1.5px solid var(--line); border-radius: 0.55rem; background: white; }
+.cal-day.bid { background: #f8e7b0; }
+.cal-day.on { background: var(--green); color: white; }
+.cal-day:disabled { opacity: 0.35; cursor: not-allowed; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; color: var(--ink-soft); font-size: 0.9rem; }
+.cal-dot { width: 0.75rem; height: 0.75rem; border: 1.5px solid var(--line); border-radius: 99px; display: inline-block; }
+.cal-dot.fix { background: white; }
+.cal-dot.bid { background: #f8e7b0; }
 .fine, .field small { color: var(--ink-soft); }
 .form, .cart-list, .plain { display: grid; gap: 0.75rem; }
 .field { display: grid; gap: 0.3rem; font-weight: 650; }
@@ -310,7 +315,6 @@ main > .detail, main > .cart-layout, main > .stack, main > .paper-card, main > .
   .top { flex-wrap: wrap; }
   .top-actions { margin-left: auto; }
   .top-nav { order: 3; width: 100%; justify-content: flex-start; }
-  .announce { flex-direction: column; }
   .catalog-head { flex-direction: column; align-items: start; }
   .story-badge { position: static; display: inline-block; margin-bottom: 0.6rem; }
 }

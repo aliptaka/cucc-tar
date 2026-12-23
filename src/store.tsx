@@ -8,7 +8,7 @@ import {
 } from "react"
 import { findItem } from "./catalog"
 import {
-  durationLabel,
+  periodLabel,
   type CartLine,
   type Reservation,
   type Submission,
@@ -44,7 +44,7 @@ function load(): State {
     const parsed = JSON.parse(raw) as Partial<State>
     return {
       user: parsed.user ?? null,
-      cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+      cart: Array.isArray(parsed.cart) ? parsed.cart.filter(isCartLine) : [],
       bids: parsed.bids && typeof parsed.bids === "object" ? parsed.bids : {},
       reservations: Array.isArray(parsed.reservations) ? parsed.reservations : [],
       submissions: Array.isArray(parsed.submissions) ? parsed.submissions : [],
@@ -121,7 +121,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               itemId: item.id,
               name: item.name,
               mode: line.mode,
-              durationLabel: durationLabel(line.duration),
+              durationLabel: periodLabel(line.start, line.end),
               amount: line.amount,
               deposit: item.deposit,
             },
@@ -161,4 +161,16 @@ export function useStore() {
   const store = useContext(Ctx)
   if (!store) throw new Error("A store a StoreProvideren belül érhető el.")
   return store
+}
+
+function isCartLine(line: unknown): line is CartLine {
+  if (!line || typeof line !== "object") return false
+  const value = line as Partial<CartLine>
+  return (
+    typeof value.itemId === "string" &&
+    (value.mode === "fix" || value.mode === "bid") &&
+    typeof value.start === "string" &&
+    typeof value.end === "string" &&
+    typeof value.amount === "number"
+  )
 }

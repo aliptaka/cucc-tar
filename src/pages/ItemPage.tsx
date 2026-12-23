@@ -1,21 +1,28 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { findItem } from "../catalog"
 import { CategoryMark } from "../icons"
 import { useStore } from "../store"
 import {
-  DURATIONS,
+  MAX_RENT_DAYS,
+  daysInRange,
   fixedPrice,
   ft,
-  type DurationId,
-  type Mode,
+  isBidDay,
+  isoDate,
+  parseIso,
+  periodLabel,
+  periodMode,
+  todayIso,
   type View,
 } from "../types"
+
+const WEEKDAYS = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
 
 export function ItemPage({ id, go }: { id: string; go: (view: View) => void }) {
   const item = findItem(id)
   const store = useStore()
-  const [mode, setMode] = useState<Mode>("fix")
-  const [duration, setDuration] = useState<DurationId>("1nap")
+  const [start, setStart] = useState("")
+  const [end, setEnd] = useState("")
   const [error, setError] = useState("")
   const [added, setAdded] = useState("")
 
@@ -32,7 +39,28 @@ export function ItemPage({ id, go }: { id: string; go: (view: View) => void }) {
 
   const bid = store.liveBid(item.id, item.currentBid)
   const count = store.liveBidCount(item.id, item.bidCount)
-  const fixed = fixedPrice(item, duration)
+  const rangeReady = Boolean(start && end)
+  const mode = rangeReady ? periodMode(start, end) : null
+  const days = rangeReady ? daysInRange(start, end).length : 0
+  const fixed = rangeReady && mode === "fix" ? fixedPrice(item, start, end) : 0
+
+  const pickDay = (iso: string) => {
+    setAdded("")
+    setError("")
+    if (!start || (start && end)) {
+      setStart(iso)
+      setEnd("")
+      return
+    }
+    const nextStart = iso < start ? iso : start
+    const nextEnd = iso < start ? start : iso
+    if (daysInRange(nextStart, nextEnd).length > MAX_RENT_DAYS) {
+      setError(`Legfeljebb ${MAX_RENT_DAYS} napot lehet kérni.`)
+      return
+    }
+    setStart(nextStart)
+    setEnd(nextEnd)
+  }
 
   return (
     <article className="detail">
@@ -63,7 +91,7 @@ export function ItemPage({ id, go }: { id: string; go: (view: View) => void }) {
             </p>
             <p>
               <span>Hétvége</span>
-              <strong>{ft(item.weekendPrice)}</strong>
+              <strong>licites időszak</strong>
             </p>
             <p>
               <span>Kaució</span>
@@ -71,76 +99,56 @@ export function ItemPage({ id, go }: { id: string; go: (view: View) => void }) {
             </p>
           </div>
           <p className="fine">
-            A kauciót akkor kapod vissza, ha a cucc egyben jön vissza. Most nem vonunk le pénzt.
-            Átvétel a raktárban.
+            A naptárban választod ki az időszakot. Ha van benne hétvége, az egész bérlés licitre megy.
+            Ha csak hétköznap van benne, fix díjas. A kauciót akkor kapod vissza, ha a cucc egyben jön
+            vissza. Most nem vonunk le pénzt. Átvétel a raktárban.
           </p>
 
           <fieldset className="choice">
-            <legend>Meddig kéred?</legend>
-            <div className="segments">
-              {DURATIONS.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={duration === option.id ? "seg on" : "seg"}
-                  onClick={() => setDuration(option.id)}
-                  aria-pressed={duration === option.id}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
+            <legend>Melyik időszakra kéred?</legend>
+            <RentalCalendar start={start} end={end} onPick={pickDay} />
+            <p className="cal-legend">
+              <span className="cal-dot fix" /> Hétköznap: fix díj
+              <span className="cal-dot bid" /> Hétvége: licit
+            </p>
           </fieldset>
 
-          <fieldset className="choice">
-            <legend>Fix díj vagy saját tét?</legend>
-            <div className="segments">
-              <button
-                type="button"
-                className={mode === "fix" ? "seg on" : "seg"}
-                onClick={() => setMode("fix")}
-                aria-pressed={mode === "fix"}
-              >
-                Fix díj · {ft(fixed)}
-              </button>
-              <button
-                type="button"
-                className={mode === "bid" ? "seg on" : "seg"}
-                onClick={() => setMode("bid")}
-                aria-pressed={mode === "bid"}
-              >
-                Licit
-              </button>
-            </div>
-          </fieldset>
-
-          {mode === "bid" ? (
-            <BidBox
-              current={bid}
-              count={count}
-              onOffer={(amount) => {
-                const ok = store.placeBid(item.id, amount)
-                if (!ok) {
-                  setError(`A tét legyen nagyobb, mint ${ft(bid)}.`)
-                  setAdded("")
-                  return
-                }
-                store.putInCart({ itemId: item.id, mode: "bid", duration, amount })
-                setError("")
-                setAdded("Az ajánlat a kosárban van, a tét frissült.")
-              }}
-            />
+          {!rangeReady ? (
+            <p className="fine">Előbb jelöld ki a kezdő és a záró napot.</p>
           ) : (
-            <button
-              className="btn solid wide"
-              onClick={() => {
-                store.putInCart({ itemId: item.id, mode: "fix", duration, amount: fixed })
-                setError("")
-                setAdded("Bent van a kosárban.")
-              }}
-            >
-              Kosárba · {ft(fixed)}
-            </button>
+            <>
+              <p className="note ok">
+                {periodLabel(start, end)} · {days} nap · {mode === "bid" ? "licit, mert van benne hétvége" : "fix díjas időszak"}
+              </p>
+              {mode === "bid" ? (
+                <BidBox
+                  current={bid}
+                  count={count}
+                  onOffer={(amount) => {
+                    const ok = store.placeBid(item.id, amount)
+                    if (!ok) {
+                      setError(`A tét legyen nagyobb, mint ${ft(bid)}.`)
+                      setAdded("")
+                      return
+                    }
+                    store.putInCart({ itemId: item.id, mode: "bid", start, end, amount })
+                    setError("")
+                    setAdded("Az ajánlat a kosárban van, a tét frissült.")
+                  }}
+                />
+              ) : (
+                <button
+                  className="btn solid wide"
+                  onClick={() => {
+                    store.putInCart({ itemId: item.id, mode: "fix", start, end, amount: fixed })
+                    setError("")
+                    setAdded("Bent van a kosárban.")
+                  }}
+                >
+                  Kosárba · {ft(fixed)}
+                </button>
+              )}
+            </>
           )}
           {error ? (
             <p className="note bad" role="alert">
@@ -157,6 +165,79 @@ export function ItemPage({ id, go }: { id: string; go: (view: View) => void }) {
       </div>
     </article>
   )
+}
+
+function RentalCalendar({
+  start,
+  end,
+  onPick,
+}: {
+  start: string
+  end: string
+  onPick: (iso: string) => void
+}) {
+  const today = todayIso()
+  const months = useMemo(() => upcomingMonths(18), [])
+
+  return (
+    <div className="rental-cal">
+      <div className="cal-week">
+        {WEEKDAYS.map((day) => (
+          <span key={day}>{day}</span>
+        ))}
+      </div>
+      <div className="cal-scroll">
+        {months.map((month) => {
+          const monthLabel = month.toLocaleDateString("hu-HU", { month: "long" })
+          const cells = monthCells(month)
+          return (
+            <section key={`${month.getFullYear()}-${month.getMonth()}`} className="cal-month-block">
+              {month.getMonth() === 0 ? <p className="cal-year">{month.getFullYear()}</p> : null}
+              <p className="cal-month">{monthLabel}</p>
+              <div className="cal-grid">
+                {cells.map((iso, index) => {
+                  if (!iso) return <span key={`empty-${month.getMonth()}-${index}`} />
+                  const past = iso < today
+                  const selected = Boolean(start && iso >= start && iso <= (end || start))
+                  const bid = isBidDay(iso)
+                  return (
+                    <button
+                      key={iso}
+                      type="button"
+                      className={`cal-day${bid ? " bid" : " fix"}${selected ? " on" : ""}`}
+                      disabled={past}
+                      onClick={() => onPick(iso)}
+                      aria-pressed={selected}
+                      aria-label={`${iso}, ${bid ? "licites nap" : "fix díjas nap"}`}
+                    >
+                      {parseIso(iso).getDate()}
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function upcomingMonths(count: number) {
+  const now = new Date()
+  return Array.from({ length: count }, (_, index) => new Date(now.getFullYear(), now.getMonth() + index, 1))
+}
+
+function monthCells(month: Date) {
+  const first = new Date(month.getFullYear(), month.getMonth(), 1)
+  const startPad = (first.getDay() + 6) % 7
+  const lastDate = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
+  const cells: (string | null)[] = Array.from({ length: startPad }, () => null)
+  for (let day = 1; day <= lastDate; day += 1) {
+    cells.push(isoDate(new Date(month.getFullYear(), month.getMonth(), day)))
+  }
+  while (cells.length % 7 !== 0) cells.push(null)
+  return cells
 }
 
 function BidBox({

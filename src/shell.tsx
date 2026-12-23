@@ -41,10 +41,6 @@ export function Shell({
       <a className="skip" href="#tartalom">
         Ugrás a tartalomra
       </a>
-      <div className="announce">
-        <span className="pill yellow">Új koncepció</span>
-        <p>Ne vedd meg, ha csak egyszer kell! Turkálj a használt kincsek között Budapest első Tárgykönyvtárában.</p>
-      </div>
       <header className="top">
         <button className="brand" onClick={() => go({ name: "home" })}>
           <span className="brand-mark" aria-hidden="true">
