@@ -71,12 +71,20 @@ export function HappyHorseArt() {
       <circle cx="143.2" cy="52.8" r="1.2" fill="#fffdf8" />
       <ellipse cx="154" cy="66" rx="10" ry="7" fill="#b56f3a" stroke="#1c1915" strokeWidth="2" />
       <ellipse cx="157" cy="64" rx="1.8" ry="1.3" fill="#1c1915" />
-      <path d="M144 70c6 7 16 6 20-1" fill="#fffdf8" stroke="#1c1915" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M140 67c9 16 26 15 32-2" fill="#fffdf8" stroke="#1c1915" strokeWidth="2" strokeLinejoin="round" />
       <path d="M58 118v16M88 118v16" stroke="#1c1915" strokeWidth="3.4" strokeLinecap="round" />
       <path d="M52 134h12M82 134h12" stroke="#1c1915" strokeWidth="3.4" strokeLinecap="round" />
-      <path d="M112 100c12 4 18 12 18 20" fill="none" stroke="#c9844a" strokeWidth="9" strokeLinecap="round" />
-      <path d="M112 100c12 4 18 12 18 20" fill="none" stroke="#1c1915" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M130 118c2 4 8 5 10 1" fill="none" stroke="#1c1915" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M108 94h24a6 6 0 0 1 0 12h-24a6 6 0 0 1 0-12z" fill="#c9844a" stroke="#1c1915" strokeWidth="2.2" strokeLinejoin="round" />
+      <path
+        d="M136 88h5v11c0 7 4 11 9 11s9-4 9-11V88h5v12c0 10-6 16-14 16s-14-6-14-16z"
+        fill="#d9c7a3"
+        stroke="#1c1915"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <circle cx="139" cy="92" r="1.4" fill="#9e2b2b" />
+      <circle cx="161" cy="92" r="1.4" fill="#9e2b2b" />
+      <circle cx="150" cy="108" r="1.4" fill="#9e2b2b" />
       <path d="M28 78c0-6 5-10 10-10s10 4 10 10-10 14-10 14-10-8-10-14z" fill="#e15b45" stroke="#1c1915" strokeWidth="1.6" />
       <path d="M162 34l2.2 4.6 5 .5-3.7 3.3 1.1 5-4.6-2.7-4.6 2.7 1.1-5-3.7-3.3 5-.5z" fill="#f0c14b" stroke="#1c1915" strokeWidth="1.1" />
       <path d="M22 48l1.6 3.4 3.6.4-2.7 2.4.8 3.6-3.3-2-3.3 2 .8-3.6-2.7-2.4 3.6-.4z" fill="#f0c14b" stroke="#1c1915" strokeWidth="1" />
