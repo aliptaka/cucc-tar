@@ -1,21 +1,20 @@
 import { useState } from "react"
+import { useLang } from "../i18n"
 import { useStore } from "../store"
 import { Field } from "../shell"
 import { ft, type View } from "../types"
 
 export function LoginPage({ go }: { go: (view: View) => void }) {
   const store = useStore()
+  const { t } = useLang()
   const [name, setName] = useState(store.user?.name ?? "")
   const [email, setEmail] = useState(store.user?.email ?? "")
 
   return (
     <section className="paper-card narrow">
-      <p className="eyebrow">Próba belépés</p>
-      <h1>Fiók, jelszó nélkül</h1>
-      <p className="lede">
-        A név és az email ezen a böngészőn megmarad. Arra kell, hogy lásd a foglalási szándékaidat és
-        a beadott cuccaidat. A polc enélkül is járható.
-      </p>
+      <p className="eyebrow">{t("loginEyebrow")}</p>
+      <h1>{t("loginTitle")}</h1>
+      <p className="lede">{t("loginLede")}</p>
       <form
         className="form"
         onSubmit={(event) => {
@@ -24,10 +23,10 @@ export function LoginPage({ go }: { go: (view: View) => void }) {
           go({ name: "account" })
         }}
       >
-        <Field label="Neved">
+        <Field label={t("yourName")}>
           <input value={name} onChange={(event) => setName(event.target.value)} required />
         </Field>
-        <Field label="Email">
+        <Field label={t("email")}>
           <input
             type="email"
             value={email}
@@ -36,7 +35,7 @@ export function LoginPage({ go }: { go: (view: View) => void }) {
           />
         </Field>
         <button className="btn solid wide" type="submit">
-          Belépek
+          {t("loginSubmit")}
         </button>
       </form>
     </section>
@@ -45,13 +44,14 @@ export function LoginPage({ go }: { go: (view: View) => void }) {
 
 export function AccountPage({ go }: { go: (view: View) => void }) {
   const store = useStore()
+  const { t, locale, categoryLabel, conditionLabel } = useLang()
   if (!store.user) {
     return (
       <section className="empty">
-        <h1>A fiók belépés után nyílik</h1>
-        <p>A böngészéshez nem kell. A saját kéréseidhez igen.</p>
+        <h1>{t("accountLocked")}</h1>
+        <p>{t("accountLockedText")}</p>
         <button className="btn solid" onClick={() => go({ name: "login" })}>
-          Belépek
+          {t("loginSubmit")}
         </button>
       </section>
     )
@@ -60,29 +60,29 @@ export function AccountPage({ go }: { go: (view: View) => void }) {
   return (
     <div className="stack">
       <header className="page-intro">
-        <p className="eyebrow">Fiók</p>
+        <p className="eyebrow">{t("account")}</p>
         <h1>{store.user.name}</h1>
         <p className="lede">{store.user.email}</p>
         <button className="btn ghost" onClick={() => store.logout()}>
-          Kilépek
+          {t("logout")}
         </button>
       </header>
       <section className="split">
         <div className="paper-card">
-          <h2>Foglalási szándékok</h2>
+          <h2>{t("reservations")}</h2>
           {store.reservations.length === 0 ? (
-            <p>Még nincs kérésed. A kosárból tudsz küldeni.</p>
+            <p>{t("noReservations")}</p>
           ) : (
             <ul className="plain">
               {store.reservations.map((reservation) => (
                 <li key={reservation.id}>
                   <strong>{reservation.contactName}</strong>
                   <span>
-                    {new Date(reservation.createdAt).toLocaleString("hu-HU")} · {reservation.phone}
+                    {new Date(reservation.createdAt).toLocaleString(locale)} · {reservation.phone}
                   </span>
                   <span>
                     {reservation.lines
-                      .map((line) => `${line.name} (${ft(line.amount)})`)
+                      .map((line) => `${line.name} (${ft(line.amount, locale)})`)
                       .join(", ")}
                   </span>
                 </li>
@@ -91,16 +91,16 @@ export function AccountPage({ go }: { go: (view: View) => void }) {
           )}
         </div>
         <div className="paper-card">
-          <h2>Beadott cuccok</h2>
+          <h2>{t("submissions")}</h2>
           {store.submissions.length === 0 ? (
-            <p>Még nem adtál be tárgyat.</p>
+            <p>{t("noSubmissions")}</p>
           ) : (
             <ul className="plain">
               {store.submissions.map((submission) => (
                 <li key={submission.id}>
                   <strong>{submission.title}</strong>
                   <span>
-                    {submission.category} · {submission.condition} · {ft(submission.dailyPrice)} / nap
+                    {categoryLabel(submission.category)} · {conditionLabel(submission.condition)} · {ft(submission.dailyPrice, locale)} {t("perDayLong")}
                   </span>
                   <span>{submission.area}</span>
                 </li>
@@ -108,7 +108,7 @@ export function AccountPage({ go }: { go: (view: View) => void }) {
             </ul>
           )}
           <button className="btn ghost" onClick={() => go({ name: "submit" })}>
-            Új beadás
+            {t("newSubmit")}
           </button>
         </div>
       </section>

@@ -70,6 +70,8 @@ type Store = State & {
     email: string
     phone: string
     note: string
+    locale?: string
+    itemName?: (itemId: string) => string
   }) => Reservation | null
   submitItem: (input: Omit<Submission, "id" | "createdAt">) => Submission
   addWish: (text: string) => void
@@ -119,9 +121,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return [
             {
               itemId: item.id,
-              name: item.name,
+              name: input.itemName?.(item.id) ?? item.name,
               mode: line.mode,
-              durationLabel: periodLabel(line.start, line.end),
+              durationLabel: periodLabel(line.start, line.end, input.locale),
               amount: line.amount,
               deposit: item.deposit,
             },
@@ -130,7 +132,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const reservation: Reservation = {
           id: crypto.randomUUID(),
           createdAt: new Date().toISOString(),
-          ...input,
+          contactName: input.contactName,
+          email: input.email,
+          phone: input.phone,
+          note: input.note,
           lines,
         }
         setState((s) => ({

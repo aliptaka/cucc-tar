@@ -1,6 +1,11 @@
+import { useLang } from "./i18n"
+
 export function HorseshoeFindArt() {
+  const { lang } = useLang()
+  const used = lang === "en" ? "USED" : "HASZNÁLT"
+  const price = lang === "en" ? "4,000 Ft/day" : "4.000 Ft/nap"
   return (
-    <svg className="story-svg" viewBox="0 0 180 140" role="img" aria-label="Kovácsolt lópatkó árcédulával">
+    <svg className="story-svg" viewBox="0 0 180 140" role="img" aria-label={lang === "en" ? "Forged horseshoe with a price tag" : "Kovácsolt lópatkó árcédulával"}>
       <path d="M52 22v48a38 38 0 0 0 76 0V22" fill="none" stroke="#4e5d6b" strokeWidth="16" strokeLinecap="round" />
       <path d="M52 22v48a38 38 0 0 0 76 0V22" fill="none" stroke="#9aabba" strokeWidth="6" strokeLinecap="round" />
       <circle cx="52" cy="22" r="5" fill="#2f3b46" />
@@ -13,8 +18,8 @@ export function HorseshoeFindArt() {
       <g transform="translate(118 52) rotate(8)">
         <rect width="54" height="32" rx="4" fill="#f0c14b" stroke="#1c1915" strokeWidth="2" />
         <circle cx="8" cy="9" r="2.4" fill="#fffdf8" stroke="#1c1915" strokeWidth="1.3" />
-        <text x="14" y="13" fontSize="8" fontWeight="700" fill="#1c1915">HASZNÁLT</text>
-        <text x="8" y="25" fontSize="8" fontWeight="700" fill="#1c1915">4.000 Ft/nap</text>
+        <text x="14" y="13" fontSize="8" fontWeight="700" fill="#1c1915">{used}</text>
+        <text x="8" y="25" fontSize="8" fontWeight="700" fill="#1c1915">{price}</text>
       </g>
       <path d="M30 36l5 5M26 58h7M28 78l6-2" stroke="#e0a825" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
@@ -22,8 +27,9 @@ export function HorseshoeFindArt() {
 }
 
 export function RenterArt() {
+  const { lang } = useLang()
   return (
-    <svg className="story-svg" viewBox="0 0 180 140" role="img" aria-label="Bérlő a lópatkóval">
+    <svg className="story-svg" viewBox="0 0 180 140" role="img" aria-label={lang === "en" ? "Renter with the horseshoe" : "Bérlő a lópatkóval"}>
       <circle cx="72" cy="42" r="22" fill="#f3c7a4" stroke="#1c1915" strokeWidth="2.2" />
       <path d="M50 38c5-20 40-20 44 1" fill="#e15b45" stroke="#1c1915" strokeWidth="2.2" />
       <circle cx="64" cy="42" r="2" fill="#1c1915" />
@@ -35,14 +41,15 @@ export function RenterArt() {
       <path d="M122 58v20a16 16 0 0 0 32 0V58" fill="none" stroke="#4e5d6b" strokeWidth="8" strokeLinecap="round" />
       <path d="M122 58v20a16 16 0 0 0 32 0V58" fill="none" stroke="#9aabba" strokeWidth="3" strokeLinecap="round" />
       <rect x="40" y="112" width="100" height="18" rx="4" fill="#fffdf8" stroke="#1c1915" strokeWidth="1.6" strokeDasharray="4 3" />
-      <text x="52" y="125" fontSize="9" fontWeight="700" fill="#1c1915">KIKÖLCSÖNÖZVE</text>
+      <text x="52" y="125" fontSize="9" fontWeight="700" fill="#1c1915">{lang === "en" ? "ON LOAN" : "KIKÖLCSÖNÖZVE"}</text>
     </svg>
   )
 }
 
 export function HappyHorseArt() {
+  const { lang } = useLang()
   return (
-    <svg className="story-svg horse-svg" viewBox="0 0 180 140" role="img" aria-label="Boldog ló">
+    <svg className="story-svg horse-svg" viewBox="0 0 180 140" role="img" aria-label={lang === "en" ? "Happy horse" : "Boldog ló"}>
       <path
         d="M42 96c0-16 14-26 34-26 10 0 18 4 24 10 8-16 18-30 30-38 8 6 12 16 8 26-6 10-16 18-24 22 8 4 12 12 10 20-2 10-12 16-26 16H62c-12 0-20-8-20-18z"
         fill="#c9844a"
@@ -78,12 +85,13 @@ export function HappyHorseArt() {
 }
 
 export function WarehouseArt() {
+  const { lang } = useLang()
   return (
-    <svg className="about-svg" viewBox="0 0 360 280" role="img" aria-label="Raktárosok a polcok előtt">
+    <svg className="about-svg" viewBox="0 0 360 280" role="img" aria-label={lang === "en" ? "Warehouse crew in front of the shelves" : "Raktárosok a polcok előtt"}>
       <rect x="28" y="36" width="70" height="36" rx="4" fill="#e15b45" stroke="#1c1915" strokeWidth="2" />
       <circle cx="128" cy="54" r="16" fill="#1f4d38" stroke="#1c1915" strokeWidth="2" />
       <rect x="250" y="40" width="78" height="28" rx="3" fill="#fffdf8" stroke="#1c1915" strokeWidth="2" />
-      <text x="262" y="58" fontSize="11" fontWeight="700" fill="#1c1915">KINCSEK</text>
+      <text x="262" y="58" fontSize="11" fontWeight="700" fill="#1c1915">{lang === "en" ? "FINDS" : "KINCSEK"}</text>
       <rect x="24" y="78" width="312" height="12" rx="6" fill="#8a5a32" stroke="#1c1915" strokeWidth="2" />
       <rect x="24" y="148" width="312" height="12" rx="6" fill="#8a5a32" stroke="#1c1915" strokeWidth="2" />
       <circle cx="128" cy="196" r="22" fill="#f3c7a4" stroke="#1c1915" strokeWidth="2" />
@@ -99,7 +107,7 @@ export function WarehouseArt() {
       <path d="M206 206c4 4 12 4 16 0" fill="none" stroke="#1c1915" strokeWidth="1.6" />
       <path d="M190 248c2-22 12-30 24-30s22 8 24 30" fill="#e15b45" stroke="#1c1915" strokeWidth="2" />
       <rect x="148" y="228" width="64" height="22" rx="3" fill="#fffdf8" stroke="#1c1915" strokeWidth="1.6" />
-      <text x="154" y="243" fontSize="9" fontWeight="700" fill="#1c1915">A RAKTÁROSOK</text>
+      <text x="154" y="243" fontSize="9" fontWeight="700" fill="#1c1915">{lang === "en" ? "THE CREW" : "A RAKTÁROSOK"}</text>
     </svg>
   )
 }

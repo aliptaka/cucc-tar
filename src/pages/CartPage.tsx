@@ -1,11 +1,13 @@
 import { useState } from "react"
 import { findItem } from "../catalog"
+import { useLang } from "../i18n"
 import { useStore } from "../store"
 import { Field } from "../shell"
 import { ft, periodLabel, type Reservation, type View } from "../types"
 
 export function CartPage({ go }: { go: (view: View) => void }) {
   const store = useStore()
+  const { t, locale, itemCopy } = useLang()
   const [name, setName] = useState(store.user?.name ?? "")
   const [email, setEmail] = useState(store.user?.email ?? "")
   const [phone, setPhone] = useState("")
@@ -24,29 +26,24 @@ export function CartPage({ go }: { go: (view: View) => void }) {
   if (receipt) {
     return (
       <section className="paper-card receipt">
-        <p className="stamp big flat">Szándék megvan</p>
-        <h1>A foglalási kérés elment.</h1>
-        <p className="lede">
-          Ez még nem foglalás és nem terhelés. A raktár akkor jelez vissza, ha a cucc szabad.
-          A kérés ezen a böngészőn a fiókodban is megvan, ha belépsz.
-        </p>
+        <p className="stamp big flat">{t("receiptStamp")}</p>
+        <h1>{t("receiptTitle")}</h1>
+        <p className="lede">{t("receiptLede")}</p>
         <ul className="plain">
           {receipt.lines.map((line) => (
             <li key={line.itemId}>
-              {line.name} · {line.durationLabel} · {line.mode === "bid" ? "licit" : "fix"}{" "}
-              {ft(line.amount)}
+              {line.name} · {line.durationLabel} · {line.mode === "bid" ? t("cartBid") : t("cartFix")}{" "}
+              {ft(line.amount, locale)}
             </li>
           ))}
         </ul>
-        <p>
-          Kapcsolat: {receipt.contactName}, {receipt.email}, {receipt.phone}
-        </p>
+        <p>{t("contactLine", { name: receipt.contactName, email: receipt.email, phone: receipt.phone })}</p>
         <div className="row-actions">
           <button className="btn solid" onClick={() => go({ name: "home" })}>
-            Vissza a polchoz
+            {t("backShelf")}
           </button>
           <button className="btn ghost" onClick={() => go({ name: "account" })}>
-            Fiók
+            {t("account")}
           </button>
         </div>
       </section>
@@ -56,12 +53,12 @@ export function CartPage({ go }: { go: (view: View) => void }) {
   return (
     <div className="cart-layout">
       <section>
-        <h1>Kosár</h1>
+        <h1>{t("cartTitle")}</h1>
         {lines.length === 0 ? (
           <div className="empty">
-            <p>A kosár üres. A tárgy oldalán a naptár dönti el, hogy fix díj vagy licit.</p>
+            <p>{t("cartEmpty")}</p>
             <button className="btn solid" onClick={() => go({ name: "home" })}>
-              Polc
+              {t("shelf")}
             </button>
           </div>
         ) : (
@@ -69,15 +66,15 @@ export function CartPage({ go }: { go: (view: View) => void }) {
             {lines.map(({ line, item }) => (
               <li key={item.id}>
                 <div>
-                  <h2>{item.name}</h2>
+                  <h2>{itemCopy(item).name}</h2>
                   <p>
-                    {periodLabel(line.start, line.end)} · {line.mode === "bid" ? "Licit" : "Fix díj"} ·{" "}
-                    {ft(line.amount)}
+                    {periodLabel(line.start, line.end, locale)} · {line.mode === "bid" ? t("cartBid") : t("cartFix")} ·{" "}
+                    {ft(line.amount, locale)}
                   </p>
-                  <p className="fine">Kaució {ft(item.deposit)}, most nem zároljuk.</p>
+                  <p className="fine">{t("depositHold", { price: ft(item.deposit, locale) })}</p>
                 </div>
                 <button className="text-link" onClick={() => store.removeFromCart(item.id)}>
-                  Kiveszem
+                  {t("remove")}
                 </button>
               </li>
             ))}
@@ -85,27 +82,27 @@ export function CartPage({ go }: { go: (view: View) => void }) {
         )}
       </section>
       <aside className="paper-card">
-        <h2>Becsült díj</h2>
+        <h2>{t("estimateTitle")}</h2>
         <div className="price-board">
           <p>
-            <span>Bérlet vagy licit</span>
-            <strong>{ft(rent)}</strong>
+            <span>{t("rentOrBid")}</span>
+            <strong>{ft(rent, locale)}</strong>
           </p>
           <p>
-            <span>Kaució, tájékoztató</span>
-            <strong>{ft(deposit)}</strong>
+            <span>{t("depositInfo")}</span>
+            <strong>{ft(deposit, locale)}</strong>
           </p>
         </div>
-        <p className="fine">A kaució nem része a bérleti díjnak. Fizetés ezen a próbán nincs.</p>
+        <p className="fine">{t("depositFine")}</p>
         {store.user ? (
-          <p className="note ok">Belépve: {store.user.name}</p>
+          <p className="note ok">{t("loggedIn", { name: store.user.name })}</p>
         ) : (
           <p className="fine">
-            A kérés belépés nélkül is elmegy.{" "}
+            {t("cartGuest")}{" "}
             <button className="text-link" onClick={() => go({ name: "login" })}>
-              Gyors, próba belépés
+              {t("quickLogin")}
             </button>{" "}
-            ha utána a fiókban akarod látni.
+            {t("cartGuestAfter")}
           </p>
         )}
         <form
@@ -113,7 +110,7 @@ export function CartPage({ go }: { go: (view: View) => void }) {
           onSubmit={(event) => {
             event.preventDefault()
             if (lines.length === 0) {
-              setError("Előbb tegyél egy cuccot a kosárba.")
+              setError(t("cartNeedItem"))
               return
             }
             const reservation = store.reserve({
@@ -121,18 +118,23 @@ export function CartPage({ go }: { go: (view: View) => void }) {
               email: email.trim(),
               phone: phone.trim(),
               note: note.trim(),
+              locale,
+              itemName: (itemId) => {
+                const item = findItem(itemId)
+                return item ? itemCopy(item).name : itemId
+              },
             })
             if (!reservation) {
-              setError("A kosár üres.")
+              setError(t("cartEmptyErr"))
               return
             }
             setReceipt(reservation)
           }}
         >
-          <Field label="Neved">
+          <Field label={t("yourName")}>
             <input value={name} onChange={(event) => setName(event.target.value)} required />
           </Field>
-          <Field label="Email">
+          <Field label={t("email")}>
             <input
               type="email"
               value={email}
@@ -140,10 +142,10 @@ export function CartPage({ go }: { go: (view: View) => void }) {
               required
             />
           </Field>
-          <Field label="Telefon">
+          <Field label={t("phone")}>
             <input value={phone} onChange={(event) => setPhone(event.target.value)} required />
           </Field>
-          <Field label="Mikor jönnél érte?" hint="Szabad szöveg elég. Naptár és futár nincs.">
+          <Field label={t("pickupWhen")} hint={t("pickupHint")}>
             <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={3} />
           </Field>
           {error ? (
@@ -152,7 +154,7 @@ export function CartPage({ go }: { go: (view: View) => void }) {
             </p>
           ) : null}
           <button className="btn solid wide" type="submit" disabled={lines.length === 0}>
-            Foglalási szándékot küldök
+            {t("sendIntent")}
           </button>
         </form>
       </aside>

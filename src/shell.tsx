@@ -1,15 +1,16 @@
 import { useState, type FormEvent, type ReactNode } from "react"
+import { useLang, type Msg } from "./i18n"
 import { useStore } from "./store"
 import type { View } from "./types"
 
-const NAV = [
-  { id: "katalogus", label: "Turkáló Katalógus" },
-  { id: "hogyan", label: "Hogyan működik?" },
-  { id: "beadas", label: "Add be a cuccod!" },
-  { id: "arazas", label: "Árazás" },
-  { id: "rolunk", label: "Rólunk" },
-  { id: "gyik", label: "GYIK" },
-  { id: "kapcsolat", label: "Kapcsolat" },
+const NAV: { id: string; key: Msg }[] = [
+  { id: "katalogus", key: "navCatalog" },
+  { id: "hogyan", key: "navHow" },
+  { id: "beadas", key: "navSubmit" },
+  { id: "arazas", key: "navPricing" },
+  { id: "rolunk", key: "navAbout" },
+  { id: "gyik", key: "navFaq" },
+  { id: "kapcsolat", key: "navContact" },
 ]
 
 export function Shell({
@@ -22,6 +23,7 @@ export function Shell({
   children: ReactNode
 }) {
   const store = useStore()
+  const { t, lang, setLang } = useLang()
   const [email, setEmail] = useState("")
   const [message, setMessage] = useState("")
   const [sent, setSent] = useState("")
@@ -39,7 +41,7 @@ export function Shell({
   return (
     <div className="site">
       <a className="skip" href="#tartalom">
-        Ugrás a tartalomra
+        {t("skip")}
       </a>
       <header className="top">
         <button className="brand" onClick={() => go({ name: "home" })}>
@@ -50,18 +52,26 @@ export function Shell({
             <strong>
               CUCC-TÁR <em>BETA</em>
             </strong>
-            <small>Tárgykönyvtár & Turkáló</small>
+            <small>{t("brandSub")}</small>
           </span>
         </button>
-        <nav className="top-nav" aria-label="Főmenü">
+        <nav className="top-nav" aria-label={t("mainNav")}>
           {NAV.map((item) => (
             <button key={item.id} className="nav-link" onClick={() => jump(item.id)}>
-              {item.label}
+              {t(item.key)}
             </button>
           ))}
         </nav>
         <div className="top-actions">
-          <button className="icon-btn" onClick={() => go({ name: "cart" })} aria-label={`Kosár, ${store.cart.length} tétel`}>
+          <div className="lang-switch" role="group" aria-label={t("langAria")}>
+            <button type="button" className={lang === "hu" ? "on" : ""} onClick={() => setLang("hu")}>
+              HU
+            </button>
+            <button type="button" className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>
+              EN
+            </button>
+          </div>
+          <button className="icon-btn" onClick={() => go({ name: "cart" })} aria-label={t("cartAria", { n: store.cart.length })}>
             <BagIcon />
             {store.cart.length > 0 ? <span className="count">{store.cart.length}</span> : null}
           </button>
@@ -69,7 +79,7 @@ export function Shell({
             className="btn green"
             onClick={() => go(store.user ? { name: "account" } : { name: "login" })}
           >
-            {store.user ? store.user.name.split(" ")[0] : "Belépés"}
+            {store.user ? store.user.name.split(" ")[0] : t("login")}
           </button>
         </div>
       </header>
@@ -83,26 +93,23 @@ export function Shell({
               </span>
               <span>
                 <strong>CUCC-TÁR</strong>
-                <small>Tárgykönyvtár & Turkáló</small>
+                <small>{t("brandSub")}</small>
               </span>
             </button>
-            <p>
-              A hely, ahol a használt eszközök új életre kelnek, a te lakásodban pedig végre marad hely.
-              Átvétel a raktárban, egyeztetett időben.
-            </p>
+            <p>{t("footerLead")}</p>
             <div className="pickup">
-              <strong>Raktár – Turkáló átvételi pont</strong>
-              <span>Budapest. Pontos címet a foglalás után egyeztetünk.</span>
-              <span>Nyitvatartás: H–P 10:00–19:00, Szo 09:00–14:00</span>
+              <strong>{t("pickupTitle")}</strong>
+              <span>{t("pickupPlace")}</span>
+              <span>{t("pickupHours")}</span>
             </div>
           </div>
           <div>
-            <h2>Polcok & Linkek</h2>
-            <button className="footer-link" onClick={() => jump("katalogus")}>Bérelhető eszközök</button>
-            <button className="footer-link" onClick={() => go({ name: "submit" })}>Add be a cuccod (6 hó ingyen)</button>
-            <button className="footer-link" onClick={() => jump("arazas")}>Árazás & Hétvégi csomag</button>
-            <button className="footer-link" onClick={() => jump("rolunk")}>Mi, a raktárosok</button>
-            <button className="footer-link" onClick={() => jump("gyik")}>Gyakori kérdések</button>
+            <h2>{t("footerLinks")}</h2>
+            <button className="footer-link" onClick={() => jump("katalogus")}>{t("footerRent")}</button>
+            <button className="footer-link" onClick={() => go({ name: "submit" })}>{t("footerSubmit")}</button>
+            <button className="footer-link" onClick={() => jump("arazas")}>{t("footerPricing")}</button>
+            <button className="footer-link" onClick={() => jump("rolunk")}>{t("footerAbout")}</button>
+            <button className="footer-link" onClick={() => jump("gyik")}>{t("footerFaq")}</button>
           </div>
           <form
             className="footer-form"
@@ -111,37 +118,37 @@ export function Shell({
               store.addMessage(`${email.trim()}: ${message.trim()}`)
               setEmail("")
               setMessage("")
-              setSent("Megkaptuk. A raktárosok a cetlis táblára tűzik.")
+              setSent(t("messageSent"))
             }}
           >
-            <h2>Írj a raktárosoknak!</h2>
+            <h2>{t("footerWrite")}</h2>
             <label>
-              <span className="sr-only">E-mail címed</span>
+              <span className="sr-only">{t("emailPlaceholder")}</span>
               <input
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="E-mail címed"
+                placeholder={t("emailPlaceholder")}
                 required
               />
             </label>
             <label>
-              <span className="sr-only">Üzenet</span>
+              <span className="sr-only">{t("messagePlaceholder")}</span>
               <textarea
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
-                placeholder="Kérdésed van egy tárggyal kapcsolatban, vagy csak köszönnél?"
+                placeholder={t("messagePlaceholder")}
                 rows={4}
                 required
               />
             </label>
             <button className="btn yellow" type="submit">
-              Üzenet küldése
+              {t("sendMessage")}
             </button>
             {sent ? <p className="note ok">{sent}</p> : null}
           </form>
         </div>
-        <p className="footer-base">© 2026 CUCC-TÁR. Böngészés belépés nélkül. Pénzt nem vonunk, szerződést nem kötünk.</p>
+        <p className="footer-base">{t("footerBase")}</p>
       </footer>
     </div>
   )

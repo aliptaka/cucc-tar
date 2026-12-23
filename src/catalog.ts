@@ -18,6 +18,7 @@ export const ITEMS: Item[] = [
     isNew: false,
     owner: "Gábor",
     includes: ["fúrószár készlet", "tokmánykulcs", "hordtáska"],
+    bidRule: { weekends: true },
   },
   {
     id: "sator",
@@ -36,6 +37,7 @@ export const ITEMS: Item[] = [
     isNew: false,
     owner: "Kata",
     includes: ["esőponyva", "cövek", "összecsomagolási zsák"],
+    bidRule: { weekends: true, months: [6, 7, 8] },
   },
   {
     id: "babakocsi",
@@ -54,6 +56,7 @@ export const ITEMS: Item[] = [
     isNew: true,
     owner: "Réka",
     includes: ["esővédő", "tárolókosár", "biztonsági heveder"],
+    bidRule: { weekends: true },
   },
   {
     id: "fondue",
@@ -72,6 +75,7 @@ export const ITEMS: Item[] = [
     isNew: true,
     owner: "Nóra",
     includes: ["6 villa", "raclette lapátok", "égőpaszta"],
+    bidRule: { monthDays: ["12-24", "12-31"] },
   },
   {
     id: "projektor",
@@ -90,6 +94,7 @@ export const ITEMS: Item[] = [
     isNew: false,
     owner: "Máté",
     includes: ["HDMI kábel", "távirányító", "hordtáska"],
+    bidRule: { weekends: true },
   },
   {
     id: "funyiro",
@@ -108,6 +113,7 @@ export const ITEMS: Item[] = [
     isNew: false,
     owner: "Laci",
     includes: ["fűgyűjtő", "20 m hosszabbító"],
+    bidRule: { months: [4, 5, 6, 7, 8, 9] },
   },
   {
     id: "padel",
@@ -126,6 +132,7 @@ export const ITEMS: Item[] = [
     isNew: true,
     owner: "Zsombor",
     includes: ["2 ütő", "3 labda", "huzat"],
+    bidRule: { weekends: true },
   },
   {
     id: "gofri",
@@ -144,6 +151,7 @@ export const ITEMS: Item[] = [
     isNew: false,
     owner: "Ildi",
     includes: ["sütőlap", "tápkábel"],
+    bidRule: { weekends: true },
   },
 ]
 

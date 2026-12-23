@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { findItem } from "../catalog"
 import { CategoryMark } from "../icons"
+import { useLang } from "../i18n"
 import { useStore } from "../store"
 import {
   MAX_RENT_DAYS,
@@ -13,34 +14,44 @@ import {
   periodLabel,
   periodMode,
   todayIso,
+  type Item,
   type View,
 } from "../types"
 
-const WEEKDAYS = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
+const BID_STEP = 50
 
 export function ItemPage({ id, go }: { id: string; go: (view: View) => void }) {
   const item = findItem(id)
   const store = useStore()
+  const { t, locale, categoryLabel, conditionLabel, itemCopy } = useLang()
   const [start, setStart] = useState("")
   const [end, setEnd] = useState("")
   const [error, setError] = useState("")
   const [added, setAdded] = useState("")
 
+  useEffect(() => {
+    setStart("")
+    setEnd("")
+    setError("")
+    setAdded("")
+  }, [id])
+
   if (!item) {
     return (
       <div className="empty">
-        <p>Ez a cédula már nincs a polcon.</p>
+        <p>{t("missingItem")}</p>
         <button className="btn ghost" onClick={() => go({ name: "home" })}>
-          Vissza a polchoz
+          {t("backShelf")}
         </button>
       </div>
     )
   }
 
+  const copy = itemCopy(item)
   const bid = store.liveBid(item.id, item.currentBid)
   const count = store.liveBidCount(item.id, item.bidCount)
   const rangeReady = Boolean(start && end)
-  const mode = rangeReady ? periodMode(start, end) : null
+  const mode = rangeReady ? periodMode(item, start, end) : null
   const days = rangeReady ? daysInRange(start, end).length : 0
   const fixed = rangeReady && mode === "fix" ? fixedPrice(item, start, end) : 0
 
@@ -55,7 +66,7 @@ export function ItemPage({ id, go }: { id: string; go: (view: View) => void }) {
     const nextStart = iso < start ? iso : start
     const nextEnd = iso < start ? start : iso
     if (daysInRange(nextStart, nextEnd).length > MAX_RENT_DAYS) {
-      setError(`Legfeljebb ${MAX_RENT_DAYS} napot lehet kérni.`)
+      setError(t("maxDays", { n: MAX_RENT_DAYS }))
       return
     }
     setStart(nextStart)
@@ -65,60 +76,64 @@ export function ItemPage({ id, go }: { id: string; go: (view: View) => void }) {
   return (
     <article className="detail">
       <button className="text-link" onClick={() => go({ name: "home" })}>
-        ← Vissza a polchoz
+        {t("backShelfArrow")}
       </button>
       <div className="detail-grid">
         <div className={`stage cat-${slug(item.category)}`}>
           <CategoryMark category={item.category} />
-          <span className="stamp big">{item.condition}</span>
-          <p className="stage-caption">{item.category}</p>
+          <span className="stamp big">{conditionLabel(item.condition)}</span>
+          <p className="stage-caption">{categoryLabel(item.category)}</p>
         </div>
         <div className="detail-copy">
-          <p className="kicker">
-            {item.category} · beadta {item.owner}
-          </p>
-          <h1>{item.name}</h1>
-          <p className="lede">{item.description}</p>
+          <p className="kicker">{t("listedBy", { category: categoryLabel(item.category), owner: item.owner })}</p>
+          <h1>{copy.name}</h1>
+          <p className="lede">{copy.description}</p>
           <ul className="includes">
-            {item.includes.map((part) => (
+            {copy.includes.map((part) => (
               <li key={part}>{part}</li>
             ))}
           </ul>
           <div className="price-board">
             <p>
-              <span>Napi díj</span>
-              <strong>{ft(item.dailyPrice)}</strong>
+              <span>{t("dailyFee")}</span>
+              <strong>{ft(item.dailyPrice, locale)}</strong>
             </p>
             <p>
-              <span>Hétvége</span>
-              <strong>licites időszak</strong>
+              <span>{t("bidPeriod")}</span>
+              <strong>{t("bidPeriodValue")}</strong>
             </p>
             <p>
-              <span>Kaució</span>
-              <strong>{ft(item.deposit)}</strong>
+              <span>{t("deposit")}</span>
+              <strong>{ft(item.deposit, locale)}</strong>
             </p>
           </div>
-          <p className="fine">
-            A naptárban választod ki az időszakot. Ha van benne hétvége, az egész bérlés licitre megy.
-            Ha csak hétköznap van benne, fix díjas. A kauciót akkor kapod vissza, ha a cucc egyben jön
-            vissza. Most nem vonunk le pénzt. Átvétel a raktárban.
-          </p>
+          <p className="fine">{t("itemFine")}</p>
 
           <fieldset className="choice">
-            <legend>Melyik időszakra kéred?</legend>
-            <RentalCalendar start={start} end={end} onPick={pickDay} />
+            <legend>{t("pickPeriod")}</legend>
+            <RentalCalendar item={item} start={start} end={end} onPick={pickDay} />
             <p className="cal-legend">
-              <span className="cal-dot fix" /> Hétköznap: fix díj
-              <span className="cal-dot bid" /> Hétvége: licit
+              <span>
+                <span className="cal-dot fix" /> {t("legendFix")}
+              </span>
+              <span className="legend-bid">
+                <span className="cal-dot bid" /> {t("legendBid")}
+                <BidTip />
+              </span>
             </p>
           </fieldset>
 
           {!rangeReady ? (
-            <p className="fine">Előbb jelöld ki a kezdő és a záró napot.</p>
+            <p className="fine">{t("pickEnds")}</p>
           ) : (
             <>
-              <p className="note ok">
-                {periodLabel(start, end)} · {days} nap · {mode === "bid" ? "licit, mert van benne hétvége" : "fix díjas időszak"}
+              <p className="period-note">
+                <span>
+                  {periodLabel(start, end, locale)} · {t("dayCount", { n: days })}
+                </span>
+                <strong className={mode === "bid" ? "mode-bid" : "mode-fix"}>
+                  {mode === "bid" ? t("modeBidLong") : t("modeFixLong")}
+                </strong>
               </p>
               {mode === "bid" ? (
                 <BidBox
@@ -127,13 +142,13 @@ export function ItemPage({ id, go }: { id: string; go: (view: View) => void }) {
                   onOffer={(amount) => {
                     const ok = store.placeBid(item.id, amount)
                     if (!ok) {
-                      setError(`A tét legyen nagyobb, mint ${ft(bid)}.`)
+                      setError(t("bidTooLow", { price: ft(bid, locale) }))
                       setAdded("")
                       return
                     }
                     store.putInCart({ itemId: item.id, mode: "bid", start, end, amount })
                     setError("")
-                    setAdded("Az ajánlat a kosárban van, a tét frissült.")
+                    setAdded(t("bidInCart"))
                   }}
                 />
               ) : (
@@ -142,10 +157,10 @@ export function ItemPage({ id, go }: { id: string; go: (view: View) => void }) {
                   onClick={() => {
                     store.putInCart({ itemId: item.id, mode: "fix", start, end, amount: fixed })
                     setError("")
-                    setAdded("Bent van a kosárban.")
+                    setAdded(t("inCart"))
                   }}
                 >
-                  Kosárba · {ft(fixed)}
+                  {t("addCart", { price: ft(fixed, locale) })}
                 </button>
               )}
             </>
@@ -158,7 +173,7 @@ export function ItemPage({ id, go }: { id: string; go: (view: View) => void }) {
           {added ? <p className="note ok">{added}</p> : null}
           {added ? (
             <button className="btn ghost" onClick={() => go({ name: "cart" })}>
-              Tovább a kosárhoz
+              {t("toCart")}
             </button>
           ) : null}
         </div>
@@ -167,28 +182,54 @@ export function ItemPage({ id, go }: { id: string; go: (view: View) => void }) {
   )
 }
 
+function BidTip() {
+  const { t } = useLang()
+  return (
+    <span className="info-tip">
+      <button type="button" className="info-btn" aria-label={t("bidTipAria")} aria-describedby="bid-tip">
+        i
+      </button>
+      <span className="tip" id="bid-tip" role="tooltip">
+        {t("bidTip")}
+      </span>
+    </span>
+  )
+}
+
 function RentalCalendar({
+  item,
   start,
   end,
   onPick,
 }: {
+  item: Item
   start: string
   end: string
   onPick: (iso: string) => void
 }) {
+  const { t, locale } = useLang()
   const today = todayIso()
   const months = useMemo(() => upcomingMonths(18), [])
+  const weekdays = [
+    t("weekdayMon"),
+    t("weekdayTue"),
+    t("weekdayWed"),
+    t("weekdayThu"),
+    t("weekdayFri"),
+    t("weekdaySat"),
+    t("weekdaySun"),
+  ]
 
   return (
     <div className="rental-cal">
       <div className="cal-week">
-        {WEEKDAYS.map((day) => (
+        {weekdays.map((day) => (
           <span key={day}>{day}</span>
         ))}
       </div>
       <div className="cal-scroll">
         {months.map((month) => {
-          const monthLabel = month.toLocaleDateString("hu-HU", { month: "long" })
+          const monthLabel = month.toLocaleDateString(locale, { month: "long" })
           const cells = monthCells(month)
           return (
             <section key={`${month.getFullYear()}-${month.getMonth()}`} className="cal-month-block">
@@ -199,7 +240,7 @@ function RentalCalendar({
                   if (!iso) return <span key={`empty-${month.getMonth()}-${index}`} />
                   const past = iso < today
                   const selected = Boolean(start && iso >= start && iso <= (end || start))
-                  const bid = isBidDay(iso)
+                  const bid = isBidDay(item, iso)
                   return (
                     <button
                       key={iso}
@@ -208,7 +249,7 @@ function RentalCalendar({
                       disabled={past}
                       onClick={() => onPick(iso)}
                       aria-pressed={selected}
-                      aria-label={`${iso}, ${bid ? "licites nap" : "fix díjas nap"}`}
+                      aria-label={`${iso}, ${bid ? t("dayBid") : t("dayFix")}`}
                     >
                       {parseIso(iso).getDate()}
                     </button>
@@ -249,35 +290,76 @@ function BidBox({
   count: number
   onOffer: (amount: number) => void
 }) {
-  const [raw, setRaw] = useState(String(current + 500))
+  const { t, locale } = useLang()
+  const floor = current + BID_STEP
+  const [raw, setRaw] = useState(String(Math.max(floor, current + 500)))
+
+  const amount = Number(raw)
+  const safeAmount = Number.isFinite(amount) ? amount : floor
+
+  const bump = (delta: number) => {
+    const next = Math.max(floor, Math.round((Number.isFinite(amount) ? amount : floor) + delta))
+    setRaw(String(next))
+  }
+
   return (
     <form
       className="bid-box"
       onSubmit={(event) => {
         event.preventDefault()
-        const amount = Number(raw)
         if (!Number.isFinite(amount)) return
         onOffer(Math.round(amount))
       }}
     >
       <p className="current-bid">
-        <span>Aktuális tét</span>
-        <strong>{ft(current)}</strong>
-        <small>{count} ajánlat ezen a gépen és a nyitó téten együtt</small>
+        <span>{t("currentBid")}</span>
+        <strong>{ft(current, locale)}</strong>
       </p>
-      <label className="field">
-        <span>Saját ajánlat, Ft</span>
-        <input
-          inputMode="numeric"
-          value={raw}
-          onChange={(event) => setRaw(event.target.value.replace(/[^\d]/g, ""))}
-          required
-        />
-      </label>
-      <button className="btn solid wide" type="submit">
-        Ajánlat
+      <p className="bid-count">{t("bidCount", { n: count })}</p>
+      <div className="bid-row">
+        <label className="bid-label" htmlFor="own-bid">
+          {t("ownBid")}
+        </label>
+        <div className="bid-stepper">
+          <button type="button" className="step-btn" onClick={() => bump(-BID_STEP)} aria-label={t("bidDown")}>
+            −
+          </button>
+          <span className="bid-input">
+            <input
+              id="own-bid"
+              inputMode="numeric"
+              value={raw}
+              onChange={(event) => setRaw(event.target.value.replace(/[^\d]/g, ""))}
+              required
+            />
+            <span className="type-hint" title={t("bidTypeHint")} aria-hidden="true">
+              <PencilIcon />
+            </span>
+          </span>
+          <button type="button" className="step-btn" onClick={() => bump(BID_STEP)} aria-label={t("bidUp")}>
+            +
+          </button>
+        </div>
+      </div>
+      <button className="btn solid wide" type="submit" disabled={safeAmount <= current}>
+        {t("placeBid")}
       </button>
     </form>
+  )
+}
+
+function PencilIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path
+        d="M4 16.5V20h3.5L18 9.5 14.5 6 4 16.5Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M13.2 7.3 16.7 10.8" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
   )
 }
 

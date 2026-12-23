@@ -17,6 +17,12 @@ export const CATEGORIES: Category[] = [
 
 export type Condition = "Kiváló" | "Jó" | "Használt, de bírja"
 
+export type BidRule = {
+  weekends?: boolean
+  months?: number[]
+  monthDays?: string[]
+}
+
 export type Item = {
   id: string
   name: string
@@ -33,6 +39,7 @@ export type Item = {
   isNew: boolean
   owner: string
   includes: string[]
+  bidRule: BidRule
 }
 
 export type Mode = "fix" | "bid"
@@ -106,9 +113,14 @@ export function todayIso() {
   return isoDate(new Date())
 }
 
-export function isBidDay(iso: string) {
-  const day = parseIso(iso).getDay()
-  return day === 0 || day === 6
+export function isBidDay(item: Item, iso: string) {
+  const date = parseIso(iso)
+  const rule = item.bidRule
+  const weekday = date.getDay()
+  if (rule.weekends && (weekday === 0 || weekday === 6)) return true
+  if (rule.months?.includes(date.getMonth() + 1)) return true
+  const monthDay = iso.slice(5)
+  return Boolean(rule.monthDays?.includes(monthDay))
 }
 
 export function daysInRange(start: string, end: string) {
@@ -122,13 +134,13 @@ export function daysInRange(start: string, end: string) {
   return days
 }
 
-export function periodMode(start: string, end: string): Mode {
-  return daysInRange(start, end).some(isBidDay) ? "bid" : "fix"
+export function periodMode(item: Item, start: string, end: string): Mode {
+  return daysInRange(start, end).some((iso) => isBidDay(item, iso)) ? "bid" : "fix"
 }
 
-export function periodLabel(start: string, end: string) {
+export function periodLabel(start: string, end: string, locale = "hu-HU") {
   const format = (iso: string) =>
-    parseIso(iso).toLocaleDateString("hu-HU", { month: "short", day: "numeric" })
+    parseIso(iso).toLocaleDateString(locale, { month: "short", day: "numeric" })
   return start === end ? format(start) : `${format(start)} – ${format(end)}`
 }
 
@@ -136,8 +148,8 @@ export function fixedPrice(item: Item, start: string, end: string) {
   return item.dailyPrice * daysInRange(start, end).length
 }
 
-export function ft(value: number) {
-  return new Intl.NumberFormat("hu-HU", {
+export function ft(value: number, locale = "hu-HU") {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "HUF",
     maximumFractionDigits: 0,

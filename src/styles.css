@@ -285,6 +285,35 @@ main > .detail, main > .cart-layout, main > .stack, main > .paper-card, main > .
 .cal-day.on { background: var(--green); color: white; }
 .cal-day:disabled { opacity: 0.35; cursor: not-allowed; }
 .cal-legend { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; color: var(--ink-soft); font-size: 0.9rem; }
+.cal-legend > span, .legend-bid { display: inline-flex; align-items: center; gap: 0.35rem; }
+.legend-bid { position: relative; }
+.info-tip { position: relative; display: inline-flex; }
+.info-btn {
+  width: 1.15rem; height: 1.15rem; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--paper); font-size: 0.72rem; font-weight: 700; line-height: 1; padding: 0;
+}
+.tip {
+  display: none; position: absolute; left: 50%; bottom: calc(100% + 0.4rem); transform: translateX(-50%);
+  width: min(18rem, 70vw); padding: 0.55rem 0.65rem; border: 1.5px solid var(--line); border-radius: 0.6rem;
+  background: var(--ink); color: white; font-size: 0.82rem; font-weight: 500; line-height: 1.35; z-index: 4;
+}
+.info-tip:hover .tip, .info-tip:focus-within .tip { display: block; }
+.period-note {
+  display: flex; flex-wrap: wrap; gap: 0.45rem 0.8rem; align-items: baseline;
+  padding: 0.65rem 0.75rem; border-radius: 0.7rem; background: #e5f2ea;
+}
+.period-note .mode-fix, .period-note .mode-bid {
+  font-family: var(--serif); font-size: 1.35rem; letter-spacing: -0.03em;
+}
+.period-note .mode-fix { color: var(--green); }
+.period-note .mode-bid { color: #8a4b12; }
+.lang-switch {
+  display: inline-flex; border: 2px solid var(--line); border-radius: 0.8rem; overflow: hidden; background: var(--paper);
+}
+.lang-switch button {
+  border: 0; background: transparent; min-width: 2.3rem; min-height: 2.5rem; font-weight: 700; padding: 0 0.45rem;
+}
+.lang-switch button.on { background: var(--green); color: white; }
 .cal-dot { width: 0.75rem; height: 0.75rem; border: 1.5px solid var(--line); border-radius: 99px; display: inline-block; }
 .cal-dot.fix { background: white; }
 .cal-dot.bid { background: #f8e7b0; }
@@ -300,8 +329,25 @@ main > .detail, main > .cart-layout, main > .stack, main > .paper-card, main > .
 .note.ok { background: #e5f2ea; color: var(--green); }
 .note.bad { background: #f8e4e1; color: #8a2f28; }
 .narrow { max-width: 34rem; }
-.bid-box { padding: 0.9rem; display: grid; gap: 0.7rem; }
+.bid-box { padding: 0.9rem; display: grid; gap: 0.55rem; }
+.current-bid { display: grid; gap: 0.15rem; }
+.current-bid span, .bid-count { color: var(--ink-soft); font-size: 0.92rem; }
 .current-bid strong { font-family: var(--serif); font-size: 2rem; }
+.bid-row { display: flex; flex-wrap: wrap; gap: 0.5rem 0.7rem; align-items: center; }
+.bid-label { font-weight: 650; }
+.bid-stepper { display: inline-flex; align-items: center; gap: 0.35rem; }
+.step-btn {
+  width: 2.3rem; height: 2.3rem; border: 2px solid var(--line); border-radius: 0.65rem;
+  background: var(--paper); font-size: 1.2rem; font-weight: 700; line-height: 1;
+}
+.bid-input { position: relative; display: inline-flex; align-items: center; }
+.bid-input input {
+  width: 6.4rem; min-height: 2.3rem; padding: 0.3rem 1.7rem 0.3rem 0.55rem;
+  border: 2px solid var(--line); border-radius: 0.65rem; background: white;
+}
+.type-hint {
+  position: absolute; right: 0.4rem; color: var(--ink-soft); display: grid; place-items: center; pointer-events: none;
+}
 .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; color: var(--coral); font-weight: 700; }
 
 @media (min-width: 860px) {

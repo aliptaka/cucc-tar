@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { useLang } from "../i18n"
 import { useStore } from "../store"
 import { Field } from "../shell"
 import {
@@ -15,6 +16,7 @@ const CONDITIONS: Condition[] = ["Kiváló", "Jó", "Használt, de bírja"]
 
 export function SubmitPage() {
   const store = useStore()
+  const { t, locale, categoryLabel, conditionLabel } = useLang()
   const [daily, setDaily] = useState(2500)
   const [days, setDays] = useState(2)
   const [times, setTimes] = useState(3)
@@ -34,14 +36,17 @@ export function SubmitPage() {
   if (done) {
     return (
       <section className="paper-card receipt">
-        <p className="stamp big flat">Polcra vár</p>
-        <h1>A cuccod beérkezett a listára.</h1>
+        <p className="stamp big flat">{t("submitWait")}</p>
+        <h1>{t("submitArrived")}</h1>
         <p className="lede">
-          {done.title}, {done.category}, javasolt napidíj {ft(done.dailyPrice)}. Nóri átnézi, mielőtt
-          kikerül a nyilvános polcra. Ebben a próbában a tárgy még nem jelenik meg a katalógusban.
+          {t("submitArrivedText", {
+            title: done.title,
+            category: categoryLabel(done.category),
+            price: ft(done.dailyPrice, locale),
+          })}
         </p>
         <button className="btn solid" onClick={() => setDone(null)}>
-          Újabb cucc
+          {t("anotherItem")}
         </button>
       </section>
     )
@@ -50,47 +55,44 @@ export function SubmitPage() {
   return (
     <div className="stack">
       <header className="page-intro">
-        <p className="eyebrow">Bérbeadó út</p>
-        <h1>Add be a cuccod</h1>
-        <p className="lede">
-          Ha ritkán kell, és máshol helyet foglal, a polcunkra kerülhet. Az első 6 hónapban nem kérünk
-          raktárdíjat. Utána polcdíj, és jutalék csak akkor, ha valaki ki is viszi.
-        </p>
+        <p className="eyebrow">{t("lenderPath")}</p>
+        <h1>{t("submitTitle")}</h1>
+        <p className="lede">{t("submitLede")}</p>
       </header>
 
       <section className="rule-grid">
         <article className="rule">
-          <p className="eyebrow">1–6. hónap</p>
-          <h2>0 Ft raktárdíj</h2>
-          <p>A polc ennyi ideig ingyen tartja a használható tárgyat. Ha nincs bérlés, költséged sincs.</p>
+          <p className="eyebrow">{t("months16")}</p>
+          <h2>{t("freeShelf")}</h2>
+          <p>{t("shelfKeeps")}</p>
         </article>
         <article className="rule">
-          <p className="eyebrow">7. hónaptól</p>
-          <h2>{ft(SHELF_FEE)} / hó polcdíj</h2>
-          <p>Plusz a sikeres bérleti díj {Math.round(COMMISSION * 100)}%-a. A kaució nem a te bevételed.</p>
+          <p className="eyebrow">{t("fromMonth7")}</p>
+          <h2>{t("monthlyShelf", { price: ft(SHELF_FEE, locale) })}</h2>
+          <p>{t("monthlyShelfText", { pct: Math.round(COMMISSION * 100) })}</p>
         </article>
       </section>
 
       <section className="split">
         <div className="paper-card">
-          <h2>Bevétel-becslő</h2>
-          <p>Egy átlagos hónap, ha a napi díjadon viszik el.</p>
+          <h2>{t("incomeEst")}</h2>
+          <p>{t("incomeEstLede")}</p>
           <div className="form">
-            <Field label="Napi bérleti díj, Ft">
+            <Field label={t("dailyRentFt")}>
               <input
                 inputMode="numeric"
                 value={daily}
                 onChange={(event) => setDaily(Number(event.target.value) || 0)}
               />
             </Field>
-            <Field label="Átlagosan hány napra viszik el">
+            <Field label={t("avgDays")}>
               <input
                 inputMode="numeric"
                 value={days}
                 onChange={(event) => setDays(Number(event.target.value) || 0)}
               />
             </Field>
-            <Field label="Hány bérlés egy hónapban">
+            <Field label={t("rentsMonth")}>
               <input
                 inputMode="numeric"
                 value={times}
@@ -100,20 +102,20 @@ export function SubmitPage() {
           </div>
           <div className="receipt-lines">
             <p>
-              <span>Bruttó bérleti díj</span>
-              <strong>{ft(estimate.gross)}</strong>
+              <span>{t("grossRent")}</span>
+              <strong>{ft(estimate.gross, locale)}</strong>
             </p>
             <p>
-              <span>Jutalék {Math.round(COMMISSION * 100)}%</span>
-              <strong>− {ft(estimate.fee)}</strong>
+              <span>{t("commission", { pct: Math.round(COMMISSION * 100) })}</span>
+              <strong>− {ft(estimate.fee, locale)}</strong>
             </p>
             <p>
-              <span>Nálad marad az első 6 hónapban</span>
-              <strong>{ft(estimate.early)}</strong>
+              <span>{t("keepEarly")}</span>
+              <strong>{ft(estimate.early, locale)}</strong>
             </p>
             <p>
-              <span>Nálad marad a 7. hónaptól</span>
-              <strong>{ft(estimate.later)}</strong>
+              <span>{t("keepLater")}</span>
+              <strong>{ft(estimate.later, locale)}</strong>
             </p>
           </div>
         </div>
@@ -134,35 +136,39 @@ export function SubmitPage() {
             setDone(submission)
           }}
         >
-          <h2>Tárgybeküldő</h2>
-          <Field label="Mi az?">
-            <input name="title" required placeholder="például gőztisztító" />
+          <h2>{t("submitForm")}</h2>
+          <Field label={t("whatIs")}>
+            <input name="title" required placeholder={t("whatIsPh")} />
           </Field>
-          <Field label="Kategória">
+          <Field label={t("category")}>
             <select name="category" defaultValue="Szerszám">
               {CATEGORIES.map((category) => (
-                <option key={category}>{category}</option>
+                <option key={category} value={category}>
+                  {categoryLabel(category)}
+                </option>
               ))}
             </select>
           </Field>
-          <Field label="Állapot">
+          <Field label={t("condition")}>
             <select name="condition" defaultValue="Jó">
               {CONDITIONS.map((condition) => (
-                <option key={condition}>{condition}</option>
+                <option key={condition} value={condition}>
+                  {conditionLabel(condition)}
+                </option>
               ))}
             </select>
           </Field>
-          <Field label="Rövid leírás">
+          <Field label={t("shortDesc")}>
             <textarea name="description" rows={4} required />
           </Field>
-          <Field label="Javasolt napidíj, Ft">
+          <Field label={t("suggestedDaily")}>
             <input name="dailyPrice" inputMode="numeric" required defaultValue={2500} />
           </Field>
-          <Field label="Hol van most a cucc?" hint="Kerület vagy város elég. Érte megyünk a próbában nem.">
-            <input name="area" required placeholder="például Budapest, XI." />
+          <Field label={t("whereNow")} hint={t("whereHint")}>
+            <input name="area" required placeholder={t("wherePh")} />
           </Field>
           <button className="btn solid wide" type="submit">
-            Beadom a raktárnak
+            {t("submitToStore")}
           </button>
         </form>
       </section>
