@@ -71,7 +71,7 @@ export function HappyHorseArt() {
       <circle cx="143.2" cy="52.8" r="1.2" fill="#fffdf8" />
       <ellipse cx="154" cy="66" rx="10" ry="7" fill="#b56f3a" stroke="#1c1915" strokeWidth="2" />
       <ellipse cx="157" cy="64" rx="1.8" ry="1.3" fill="#1c1915" />
-      <path d="M140 67c9 16 26 15 32-2" fill="#fffdf8" stroke="#1c1915" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M144 70c6 7 16 6 20-1" fill="#fffdf8" stroke="#1c1915" strokeWidth="2" strokeLinejoin="round" />
       <path d="M58 118v16M88 118v16" stroke="#1c1915" strokeWidth="3.4" strokeLinecap="round" />
       <path d="M52 134h12M82 134h12" stroke="#1c1915" strokeWidth="3.4" strokeLinecap="round" />
       <path d="M108 94h24a6 6 0 0 1 0 12h-24a6 6 0 0 1 0-12z" fill="#c9844a" stroke="#1c1915" strokeWidth="2.2" strokeLinejoin="round" />
