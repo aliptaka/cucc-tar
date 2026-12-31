@@ -33,8 +33,8 @@ export function HomePage({
   const [dropDone, setDropDone] = useState("")
   const [visibleCount, setVisibleCount] = useState(6)
   const mobileCatalog = useMobileCatalog()
-  const storyStepsRef = useAutoSlide(mobileCatalog)
-  const howGridRef = useAutoSlide(mobileCatalog)
+  const storySlide = useAutoSlide(mobileCatalog)
+  const howSlide = useAutoSlide(mobileCatalog)
 
   const steps = [
     { n: "1", title: t("step1Title"), text: t("step1Text") },
@@ -103,25 +103,35 @@ export function HomePage({
             <p>{t("storyIntro")}</p>
             <span className="pill">{t("storyCat")}</span>
           </div>
-          <div className="story-steps" ref={storyStepsRef}>
-            <article>
-              <span className="num coral">1</span>
-              <HorseshoeFindArt />
-              <strong>{t("story1Title")}</strong>
-              <small>{t("story1Text")}</small>
-            </article>
-            <article>
-              <span className="num green">2</span>
-              <RenterArt />
-              <strong>{t("story2Title")}</strong>
-              <small>{t("story2Text")}</small>
-            </article>
-            <article className="story-win">
-              <span className="num yellow">3</span>
-              <HappyHorseArt />
-              <strong>{t("story3Title")}</strong>
-              <small>{t("story3Text")}</small>
-            </article>
+          <div className="slide-block">
+            <div className="story-steps" ref={storySlide.ref}>
+              <article>
+                <span className="num coral">1</span>
+                <HorseshoeFindArt />
+                <strong>{t("story1Title")}</strong>
+                <small>{t("story1Text")}</small>
+              </article>
+              <article>
+                <span className="num green">2</span>
+                <RenterArt />
+                <strong>{t("story2Title")}</strong>
+                <small>{t("story2Text")}</small>
+              </article>
+              <article className="story-win">
+                <span className="num yellow">3</span>
+                <HappyHorseArt />
+                <strong>{t("story3Title")}</strong>
+                <small>{t("story3Text")}</small>
+              </article>
+            </div>
+            {mobileCatalog ? (
+              <SlideNav
+                prevLabel={t("slidePrev")}
+                nextLabel={t("slideNext")}
+                onPrev={() => jumpSlide(storySlide.ref.current, -1, storySlide.pause)}
+                onNext={() => jumpSlide(storySlide.ref.current, 1, storySlide.pause)}
+              />
+            ) : null}
           </div>
           <p className="story-badge">{t("storyBadge")}</p>
         </aside>
@@ -132,14 +142,24 @@ export function HomePage({
           <p className="pill">{t("howPill")}</p>
           <h2>{t("howTitle")}</h2>
           <p className="center-lede">{t("howLede")}</p>
-          <div className="how-grid" ref={howGridRef}>
-            {steps.map((step) => (
-              <article key={step.n} className="how-card">
-                <span className={`num n${step.n}`}>{step.n}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </article>
-            ))}
+          <div className="slide-block">
+            <div className="how-grid" ref={howSlide.ref}>
+              {steps.map((step) => (
+                <article key={step.n} className="how-card">
+                  <span className={`num n${step.n}`}>{step.n}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </article>
+              ))}
+            </div>
+            {mobileCatalog ? (
+              <SlideNav
+                prevLabel={t("slidePrev")}
+                nextLabel={t("slideNext")}
+                onPrev={() => jumpSlide(howSlide.ref.current, -1, howSlide.pause)}
+                onNext={() => jumpSlide(howSlide.ref.current, 1, howSlide.pause)}
+              />
+            ) : null}
           </div>
         </div>
       </section>
@@ -515,6 +535,7 @@ function useMobileCatalog() {
 
 function useAutoSlide(enabled: boolean) {
   const ref = useRef<HTMLDivElement>(null)
+  const pauseRef = useRef(() => {})
 
   useEffect(() => {
     const el = ref.current
@@ -526,29 +547,51 @@ function useAutoSlide(enabled: boolean) {
     let last = performance.now()
     let pausedUntil = 0
     let holding = false
-    let visible = false
-    const speed = 24
+    let visible = true
+    let startX = 0
+    let startY = 0
+    const speed = 32
 
-    const hold = () => {
-      holding = true
-    }
-    const release = () => {
+    const pause = (ms = 1800) => {
       holding = false
-      pausedUntil = performance.now() + 1600
+      pausedUntil = performance.now() + ms
     }
+    pauseRef.current = () => pause(2200)
+
+    const point = (event: PointerEvent | TouchEvent) => {
+      if ("touches" in event) return event.touches[0] ?? event.changedTouches[0]
+      return event
+    }
+    const hold = (event: PointerEvent | TouchEvent) => {
+      const p = point(event)
+      if (!p) return
+      startX = p.clientX
+      startY = p.clientY
+    }
+    const move = (event: PointerEvent | TouchEvent) => {
+      const p = point(event)
+      if (!p) return
+      const dx = Math.abs(p.clientX - startX)
+      const dy = Math.abs(p.clientY - startY)
+      if (dx > 10 && dx > dy) holding = true
+    }
+    const release = () => pause()
 
     el.addEventListener("pointerdown", hold)
+    el.addEventListener("pointermove", move)
     el.addEventListener("pointerup", release)
     el.addEventListener("pointercancel", release)
     el.addEventListener("touchstart", hold, { passive: true })
+    el.addEventListener("touchmove", move, { passive: true })
     el.addEventListener("touchend", release)
+    el.addEventListener("touchcancel", release)
     el.addEventListener("wheel", release, { passive: true })
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        visible = entry.isIntersecting && entry.intersectionRatio >= 0.4
+        visible = entry.isIntersecting
       },
-      { threshold: [0.4] },
+      { threshold: 0.15 },
     )
     observer.observe(el)
 
@@ -557,14 +600,10 @@ function useAutoSlide(enabled: boolean) {
       last = now
       const max = el.scrollWidth - el.clientWidth
       if (visible && !holding && now >= pausedUntil && max > 8) {
-        el.scrollLeft += direction * speed * dt
-        if (el.scrollLeft >= max - 0.5) {
-          el.scrollLeft = max
-          direction = -1
-        } else if (el.scrollLeft <= 0.5) {
-          el.scrollLeft = 0
-          direction = 1
-        }
+        const next = Math.min(max, Math.max(0, el.scrollLeft + direction * speed * dt))
+        el.scrollTo({ left: next, behavior: "auto" })
+        if (next >= max - 0.5) direction = -1
+        else if (next <= 0.5) direction = 1
       }
       frame = requestAnimationFrame(tick)
     }
@@ -573,16 +612,68 @@ function useAutoSlide(enabled: boolean) {
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
+      pauseRef.current = () => {}
       el.removeEventListener("pointerdown", hold)
+      el.removeEventListener("pointermove", move)
       el.removeEventListener("pointerup", release)
       el.removeEventListener("pointercancel", release)
       el.removeEventListener("touchstart", hold)
+      el.removeEventListener("touchmove", move)
       el.removeEventListener("touchend", release)
+      el.removeEventListener("touchcancel", release)
       el.removeEventListener("wheel", release)
     }
   }, [enabled])
 
-  return ref
+  return { ref, pause: () => pauseRef.current() }
+}
+
+function jumpSlide(el: HTMLDivElement | null, dir: -1 | 1, pause: () => void) {
+  if (!el) return
+  const cards = [...el.querySelectorAll("article")]
+  const step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : el.clientWidth * 0.8
+  const max = el.scrollWidth - el.clientWidth
+  const next = Math.max(0, Math.min(max, el.scrollLeft + dir * step))
+  pause()
+  el.scrollTo({ left: next, behavior: "smooth" })
+}
+
+function SlideNav({
+  prevLabel,
+  nextLabel,
+  onPrev,
+  onNext,
+}: {
+  prevLabel: string
+  nextLabel: string
+  onPrev: () => void
+  onNext: () => void
+}) {
+  return (
+    <div className="slide-nav">
+      <button type="button" onClick={onPrev} aria-label={prevLabel}>
+        <SlideArrow dir="prev" />
+      </button>
+      <button type="button" onClick={onNext} aria-label={nextLabel}>
+        <SlideArrow dir="next" />
+      </button>
+    </div>
+  )
+}
+
+function SlideArrow({ dir }: { dir: "prev" | "next" }) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path
+        d={dir === "prev" ? "M15 5 8 12l7 7" : "M9 5l7 7-7 7"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
 }
 
 function slug(category: Category) {

@@ -22,6 +22,8 @@ const hu = {
   menuOpen: "Menü megnyitása",
   menuClose: "Menü bezárása",
   loadMore: "Továbbiak betöltése",
+  slidePrev: "Előző lépés",
+  slideNext: "Következő lépés",
   footerLead:
     "A hely, ahol a használt eszközök új életre kelnek, a te lakásodban pedig végre marad hely. Átvétel a raktárban, egyeztetett időben.",
   pickupTitle: "Raktár – Turkáló átvételi pont",
@@ -321,6 +323,8 @@ const en: { [K in keyof typeof hu]: string } = {
   menuOpen: "Open menu",
   menuClose: "Close menu",
   loadMore: "Load more",
+  slidePrev: "Previous step",
+  slideNext: "Next step",
   footerLead:
     "Where used tools get a second life, and your flat finally has room again. Pickup is at the warehouse, at an agreed time.",
   pickupTitle: "Warehouse pickup point",
