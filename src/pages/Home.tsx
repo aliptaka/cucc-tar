@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { ITEMS } from "../catalog"
 import { HappyHorseArt, HorseshoeFindArt, RenterArt, WarehouseArt } from "../drawings"
 import { CategoryMark } from "../icons"
@@ -33,6 +33,8 @@ export function HomePage({
   const [dropDone, setDropDone] = useState("")
   const [visibleCount, setVisibleCount] = useState(6)
   const mobileCatalog = useMobileCatalog()
+  const storyStepsRef = useAutoSlide(mobileCatalog)
+  const howGridRef = useAutoSlide(mobileCatalog)
 
   const steps = [
     { n: "1", title: t("step1Title"), text: t("step1Text") },
@@ -101,7 +103,7 @@ export function HomePage({
             <p>{t("storyIntro")}</p>
             <span className="pill">{t("storyCat")}</span>
           </div>
-          <div className="story-steps">
+          <div className="story-steps" ref={storyStepsRef}>
             <article>
               <span className="num coral">1</span>
               <HorseshoeFindArt />
@@ -130,7 +132,7 @@ export function HomePage({
           <p className="pill">{t("howPill")}</p>
           <h2>{t("howTitle")}</h2>
           <p className="center-lede">{t("howLede")}</p>
-          <div className="how-grid">
+          <div className="how-grid" ref={howGridRef}>
             {steps.map((step) => (
               <article key={step.n} className="how-card">
                 <span className={`num n${step.n}`}>{step.n}</span>
@@ -509,6 +511,78 @@ function useMobileCatalog() {
     return () => media.removeEventListener("change", onChange)
   }, [])
   return mobile
+}
+
+function useAutoSlide(enabled: boolean) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !enabled) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    let direction = 1
+    let frame = 0
+    let last = performance.now()
+    let pausedUntil = 0
+    let holding = false
+    let visible = false
+    const speed = 24
+
+    const hold = () => {
+      holding = true
+    }
+    const release = () => {
+      holding = false
+      pausedUntil = performance.now() + 1600
+    }
+
+    el.addEventListener("pointerdown", hold)
+    el.addEventListener("pointerup", release)
+    el.addEventListener("pointercancel", release)
+    el.addEventListener("touchstart", hold, { passive: true })
+    el.addEventListener("touchend", release)
+    el.addEventListener("wheel", release, { passive: true })
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting && entry.intersectionRatio >= 0.4
+      },
+      { threshold: [0.4] },
+    )
+    observer.observe(el)
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      const max = el.scrollWidth - el.clientWidth
+      if (visible && !holding && now >= pausedUntil && max > 8) {
+        el.scrollLeft += direction * speed * dt
+        if (el.scrollLeft >= max - 0.5) {
+          el.scrollLeft = max
+          direction = -1
+        } else if (el.scrollLeft <= 0.5) {
+          el.scrollLeft = 0
+          direction = 1
+        }
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      el.removeEventListener("pointerdown", hold)
+      el.removeEventListener("pointerup", release)
+      el.removeEventListener("pointercancel", release)
+      el.removeEventListener("touchstart", hold)
+      el.removeEventListener("touchend", release)
+      el.removeEventListener("wheel", release)
+    }
+  }, [enabled])
+
+  return ref
 }
 
 function slug(category: Category) {
