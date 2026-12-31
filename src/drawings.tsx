@@ -15,8 +15,8 @@ export function HorseshoeFindArt() {
       <circle cx="70" cy="78" r="2.2" fill="#2f3b46" />
       <circle cx="110" cy="78" r="2.2" fill="#2f3b46" />
       <path d="M128 40c10 2 16 8 18 16" fill="none" stroke="#1c1915" strokeWidth="1.6" />
-      <g transform="translate(118 52) rotate(8)">
-        <rect width="54" height="32" rx="4" fill="#f0c14b" stroke="#1c1915" strokeWidth="2" />
+      <g transform="translate(104 52) rotate(8)">
+        <rect width="72" height="32" rx="4" fill="#f0c14b" stroke="#1c1915" strokeWidth="2" />
         <circle cx="8" cy="9" r="2.4" fill="#fffdf8" stroke="#1c1915" strokeWidth="1.3" />
         <text x="14" y="13" fontSize="8" fontWeight="700" fill="#1c1915">{used}</text>
         <text x="8" y="25" fontSize="8" fontWeight="700" fill="#1c1915">{price}</text>
@@ -40,8 +40,8 @@ export function RenterArt() {
       <path d="M96 74c12 4 18 12 20 22" fill="none" stroke="#1c1915" strokeWidth="2.2" strokeLinecap="round" />
       <path d="M122 58v20a16 16 0 0 0 32 0V58" fill="none" stroke="#4e5d6b" strokeWidth="8" strokeLinecap="round" />
       <path d="M122 58v20a16 16 0 0 0 32 0V58" fill="none" stroke="#9aabba" strokeWidth="3" strokeLinecap="round" />
-      <rect x="40" y="112" width="100" height="18" rx="4" fill="#fffdf8" stroke="#1c1915" strokeWidth="1.6" strokeDasharray="4 3" />
-      <text x="52" y="125" fontSize="9" fontWeight="700" fill="#1c1915">{lang === "en" ? "ON LOAN" : "KIKÖLCSÖNÖZVE"}</text>
+      <rect x="34" y="112" width="112" height="18" rx="4" fill="#fffdf8" stroke="#1c1915" strokeWidth="1.6" strokeDasharray="4 3" />
+      <text x="90" y="125" textAnchor="middle" fontSize="9" fontWeight="700" fill="#1c1915">{lang === "en" ? "ON LOAN" : "KIKÖLCSÖNÖZVE"}</text>
     </svg>
   )
 }
@@ -114,8 +114,8 @@ export function WarehouseArt() {
       <circle cx="222" cy="196" r="1.8" fill="#1c1915" />
       <path d="M206 206c4 4 12 4 16 0" fill="none" stroke="#1c1915" strokeWidth="1.6" />
       <path d="M190 248c2-22 12-30 24-30s22 8 24 30" fill="#e15b45" stroke="#1c1915" strokeWidth="2" />
-      <rect x="148" y="228" width="64" height="22" rx="3" fill="#fffdf8" stroke="#1c1915" strokeWidth="1.6" />
-      <text x="154" y="243" fontSize="9" fontWeight="700" fill="#1c1915">{lang === "en" ? "THE CREW" : "A RAKTÁROSOK"}</text>
+      <rect x="128" y="228" width="104" height="22" rx="3" fill="#fffdf8" stroke="#1c1915" strokeWidth="1.6" />
+      <text x="180" y="243" textAnchor="middle" fontSize="9" fontWeight="700" fill="#1c1915">{lang === "en" ? "THE CREW" : "A RAKTÁROSOK"}</text>
     </svg>
   )
 }

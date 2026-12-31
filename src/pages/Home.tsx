@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { ITEMS } from "../catalog"
 import { HappyHorseArt, HorseshoeFindArt, RenterArt, WarehouseArt } from "../drawings"
 import { CategoryMark } from "../icons"
@@ -31,6 +31,8 @@ export function HomePage({
   const [dropNote, setDropNote] = useState("")
   const [dropMail, setDropMail] = useState("")
   const [dropDone, setDropDone] = useState("")
+  const [visibleCount, setVisibleCount] = useState(6)
+  const mobileCatalog = useMobileCatalog()
 
   const steps = [
     { n: "1", title: t("step1Title"), text: t("step1Text") },
@@ -60,6 +62,12 @@ export function HomePage({
     if (shelf === "nepszeru") return [...list].sort((a, b) => b.popularity - a.popularity)
     return list
   }, [query, category, shelf, itemCopy, categoryLabel])
+
+  useEffect(() => {
+    setVisibleCount(6)
+  }, [query, category, shelf])
+
+  const shown = mobileCatalog ? filtered.slice(0, visibleCount) : filtered
 
   const estimate = Math.round(rents * daily * (1 - COMMISSION))
 
@@ -190,22 +198,29 @@ export function HomePage({
             </button>
           </div>
         ) : (
-          <div className="grid">
-            {filtered.map((item) => (
-              <ItemCard
-                key={item.id}
-                item={item}
-                onOpen={() => go({ name: "item", id: item.id })}
-                name={itemCopy(item).name}
-                blurb={itemCopy(item).blurb}
-                category={categoryLabel(item.category)}
-                condition={conditionLabel(item.condition)}
-                popular={t("popularTag")}
-                fresh={t("newTag")}
-                price={`${ft(item.dailyPrice, locale)}${t("perDay")}`}
-              />
-            ))}
-          </div>
+          <>
+            <div className="grid">
+              {shown.map((item) => (
+                <ItemCard
+                  key={item.id}
+                  item={item}
+                  onOpen={() => go({ name: "item", id: item.id })}
+                  name={itemCopy(item).name}
+                  blurb={itemCopy(item).blurb}
+                  category={categoryLabel(item.category)}
+                  condition={conditionLabel(item.condition)}
+                  popular={t("popularTag")}
+                  fresh={t("newTag")}
+                  price={`${ft(item.dailyPrice, locale)}${t("perDay")}`}
+                />
+              ))}
+            </div>
+            {mobileCatalog && visibleCount < filtered.length ? (
+              <button className="btn ghost wide load-more" type="button" onClick={() => setVisibleCount((count) => count + 6)}>
+                {t("loadMore")}
+              </button>
+            ) : null}
+          </>
         )}
       </section>
 
@@ -228,7 +243,11 @@ export function HomePage({
               </article>
             </div>
             <div className="estimator">
-              <p>{t("estimatorTitle")}</p>
+              <p>
+                {t("estimatorTitleBefore")}
+                <strong>{t("estimatorTitleStrong")}</strong>
+                {t("estimatorTitleAfter")}
+              </p>
               <label>
                 {t("rentsPerMonth", { n: rents })}
                 <input type="range" min="1" max="12" value={rents} onChange={(event) => setRents(Number(event.target.value))} />
@@ -479,6 +498,17 @@ function ItemCard({
       </button>
     </article>
   )
+}
+
+function useMobileCatalog() {
+  const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 859px)").matches)
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 859px)")
+    const onChange = () => setMobile(media.matches)
+    media.addEventListener("change", onChange)
+    return () => media.removeEventListener("change", onChange)
+  }, [])
+  return mobile
 }
 
 function slug(category: Category) {
