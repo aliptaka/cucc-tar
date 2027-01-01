@@ -5,6 +5,7 @@ import { HomePage } from "./pages/Home"
 import { ItemPage } from "./pages/ItemPage"
 import { SubmitPage } from "./pages/SubmitPage"
 import { Shell } from "./shell"
+import { trackPageView } from "./analytics"
 import { parseHash, toHash, type Category, type View } from "./types"
 
 export function App() {
@@ -16,6 +17,7 @@ export function App() {
     const onHash = () => {
       setView(parseHash(window.location.hash))
       window.scrollTo(0, 0)
+      trackPageView()
     }
     window.addEventListener("hashchange", onHash)
     return () => window.removeEventListener("hashchange", onHash)

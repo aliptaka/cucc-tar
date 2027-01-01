@@ -53,6 +53,14 @@ export function CategoryMark({ category }: { category: Category }) {
           <path d="M32 22h6v8h-6M16 36v4M26 36v4M14 40h14" />
         </>
       )}
+      {category === "Furcsaságok" && (
+        <path
+          fill="currentColor"
+          stroke="none"
+          fillRule="evenodd"
+          d="M11 8h9v4h-4v12.2a8 8 0 0 0 16 0V12h-4V8h9v16.2a13 13 0 0 1-26 0V8Zm6.2 8.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm13.6 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm-12.2 8.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm10.8 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"
+        />
+      )}
     </svg>
   )
 }

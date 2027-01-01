@@ -5,6 +5,7 @@ export type Category =
   | "Babaholmi"
   | "Konyha"
   | "Műszaki"
+  | "Furcsaságok"
 
 export const CATEGORIES: Category[] = [
   "Szerszám",
@@ -13,6 +14,7 @@ export const CATEGORIES: Category[] = [
   "Babaholmi",
   "Konyha",
   "Műszaki",
+  "Furcsaságok",
 ]
 
 export type Condition = "Kiváló" | "Jó" | "Használt, de bírja"

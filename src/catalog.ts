@@ -2,6 +2,25 @@ import type { Item } from "./types"
 
 export const ITEMS: Item[] = [
   {
+    id: "patko",
+    name: "Kovácsolt lópatkó",
+    category: "Furcsaságok",
+    blurb: "Eredeti, falra vagy polcra. A történet főszereplője.",
+    description:
+      "Kovácsoltvas patkó, a CUCC-TÁR kabalafigurája. Szerencséhez, dekorációnak, vagy csak hogy legyen otthon egy igazi furcsaság pár napra. A felület patinás, a forma ép, szögek nincsenek benne.",
+    condition: "Jó",
+    dailyPrice: 4000,
+    weekendPrice: 8900,
+    deposit: 12000,
+    currentBid: 3600,
+    bidCount: 7,
+    popularity: 94,
+    isNew: true,
+    owner: "A raktárosok",
+    includes: ["patkó", "kis ismertetőcédula"],
+    bidRule: { weekends: true },
+  },
+  {
     id: "utvefuro",
     name: "Ütvefúró, 750 W",
     category: "Szerszám",

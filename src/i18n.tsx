@@ -79,7 +79,7 @@ const hu = {
   catalogHits: "Polcon lévő találatok",
   catalogCount: "{n} tárgy",
   searchAria: "Szabadszavas kereső",
-  searchPlaceholder: "Mit keresel? Pl. fúró, sátor, gofrisütő, babakocsi, projektor...",
+  searchPlaceholder: "Mit keresel? Pl. patkó, fúró, sátor, gofrisütő, babakocsi...",
   shelfNew: "Újdonságok",
   shelfPopular: "Legkeresettebbek",
   categoriesLabel: "Kategóriák:",
@@ -176,7 +176,7 @@ const hu = {
   faq3q: "Hogyan működik pontosan a közösségi cucc-beadás és a 6 hónapos raktárdíj?",
   faq3a: "Az első 6 hónapban a polcdíj 0 Ft. Utána havi polcdíj, és jutalék csak akkor, ha valaki ki is viszi a tárgyat.",
   faq4q: "Tényleg van lópatkó a készletben?",
-  faq4a: "Most fúró, sátor, babakocsi, projektor és társaik vannak a polcon. Ha hiányzik valami, dobd be a kívánságdobozba.",
+  faq4a: "Igen. A kovácsolt lópatkó fent van a polcon, a Furcsaságok között. 4000 Ft/nap, és ki is lehet kölcsönözni.",
   faq5q: "Kell kauciót fizetni?",
   faq5a: "A kaució a tárgy mellett van kiírva. Most nem vonunk le pénzt, és a kaució nem a beadó bevétele.",
   faq6q: "Mikor kell licitálni?",
@@ -380,7 +380,7 @@ const en: { [K in keyof typeof hu]: string } = {
   catalogHits: "Matches on the shelf",
   catalogCount: "{n} items",
   searchAria: "Free-text search",
-  searchPlaceholder: "What are you looking for? Drill, tent, waffle iron, stroller, projector...",
+  searchPlaceholder: "What are you looking for? Horseshoe, drill, tent, waffle iron, stroller...",
   shelfNew: "New arrivals",
   shelfPopular: "Most wanted",
   categoriesLabel: "Categories:",
@@ -477,7 +477,7 @@ const en: { [K in keyof typeof hu]: string } = {
   faq3q: "How do community listings and the 6-month storage fee work?",
   faq3a: "The shelf fee is 0 Ft for the first 6 months. After that there is a monthly fee, and commission only if someone actually takes the item.",
   faq4q: "Is there really a horseshoe in stock?",
-  faq4a: "Right now the shelves have a drill, tent, stroller, projector, and friends. If something is missing, drop it in the wish box.",
+  faq4a: "Yes. The forged horseshoe is on the shelf, under Oddities. It is 4,000 Ft/day, and you can rent it.",
   faq5q: "Do I need to pay a deposit?",
   faq5a: "The deposit is listed next to the item. We do not charge now, and the deposit is not the lender’s income.",
   faq6q: "When do I have to bid?",
@@ -613,6 +613,13 @@ const ITEM_EN: Record<
   string,
   { name: string; blurb: string; description: string; includes: string[] }
 > = {
+  patko: {
+    name: "Forged horseshoe",
+    blurb: "Original, for a wall or a shelf. The star of the story.",
+    description:
+      "A forged iron horseshoe, the CUCC-TÁR mascot. For luck, decoration, or just to have a real oddity at home for a few days. The surface is patinated, the shape is intact, and there are no nails in it.",
+    includes: ["horseshoe", "small info card"],
+  },
   utvefuro: {
     name: "Hammer drill, 750 W",
     blurb: "Also for concrete. Chuck key in the box.",
@@ -678,6 +685,7 @@ const CATEGORY_EN: Record<Category, string> = {
   Babaholmi: "Baby",
   Konyha: "Kitchen",
   Műszaki: "Tech",
+  Furcsaságok: "Oddities",
 }
 
 const CONDITION_EN: Record<Condition, string> = {
